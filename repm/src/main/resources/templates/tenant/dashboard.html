@@ -1,0 +1,49 @@
+<div class="dashboard-section-card">
+    <h3><i class="fa-solid fa-file-invoice-dollar"></i> Upcoming Financial Billing Distributions Dues</h3>
+    <table class="data-table" style="width: 100%; margin-top: 10px;">
+        <thead>
+            <tr>
+                <th>Invoice ID</th>
+                <th>Statement Date</th>
+                <th>Deadline Date</th>
+                <th>Outstanding Amount</th>
+                <th>Status</th>
+                <th>Payment Processing Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${#lists.isEmpty(invoices)}">
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px 0;">
+                    <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 18px; margin-right: 6px;"></i>
+                    No outstanding billing invoices reported on this profile ecosystem.
+                </td>
+            </tr>
+            <tr th:each="inv : ${invoices}">
+                <td th:text="'#INV-' + ${inv.invoiceId}">#INV-0</td>
+                <td th:text="${inv.invoiceDate}">2026-05-22</td>
+                <td th:text="${inv.dueDate}" style="color: var(--warning);">2026-06-01</td>
+                <td style="font-weight: 700; color: var(--danger);">
+                    <span th:text="'₹' + ${inv.amountDue} + ' INR'">0.00</span>
+                    <span th:if="${(inv.status.name() == 'UNPAID' or inv.status.name() == 'OVERDUE') and inv.dueDate != null and T(java.time.temporal.ChronoUnit).DAYS.between(inv.dueDate, T(java.time.LocalDate).now()) >= 3}" 
+                          style="display:block; font-size:10px; color:#dc2626; font-weight:600; margin-top:3px;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Includes ₹<span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(inv.dueDate, T(java.time.LocalDate).now()) * 500}">0</span> late fee penalty
+                    </span>
+                </td>
+                <td>
+                    <span th:class="'status-badge badge-' + ${inv.status.name()}" th:text="${inv.status}">UNPAID</span>
+                </td>
+                <td>
+                    <a th:if="${inv.status.name() == 'UNPAID' || inv.status.name() == 'OVERDUE'}" 
+                       th:href="@{/tenant/checkout(invoiceId=${inv.invoiceId})}" 
+                       class="status-badge badge-OPEN" 
+                       style="text-decoration: none; font-weight: bold; border: 1px solid var(--primary);">
+                        <i class="fa-solid fa-indian-rupee-sign"></i> Pay Balance Online
+                    </a>
+                    <span th:if="${inv.status.name() == 'PAID'}" style="color: var(--success); font-weight: bold;">
+                        <i class="fa-solid fa-circle-check"></i> Settled
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Account Registration - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2563eb; --secondary: #1e3a8a; --dark: #1f2937; --light: #f3f4f6; --gray: #6b7280; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background-color: #fafafa; }
+        .signup-container { display: flex; width: 100%; height: 100vh; }
+        .left-side { flex: 1; display: flex; justify-content: center; align-items: center; background: white; padding: 40px; }
+        .form-box { width: 100%; max-width: 400px; }
+        .form-box h2 { margin: 0 0 10px 0; font-size: 30px; color: var(--secondary); font-weight: 700; }
+        .form-box p { margin: 0 0 30px 0; color: var(--gray); font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--dark); }
+        .form-control { width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
+        .btn-register { width: 100%; background: var(--primary); color: white; border: none; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-register:hover { background: var(--secondary); }
+        .alert-error { background-color: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+        .back-link { display: block; text-align: center; margin-top: 25px; color: var(--gray); text-decoration: none; font-size: 14px; }
+        .back-link:hover { color: var(--primary); text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="signup-container">
+    <div class="left-side">
+        <div class="form-box">
+            <h2>Create Agent Profile</h2>
+            <p>Establish your property group administrative dashboard access keys.</p>
+            
+            <div th:if="${error}" class="alert-error" th:text="${error}">Error</div>
+
+            <form th:action="@{/signup}" method="POST">
+                <input th:if="${_csrf}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                
+                <input type="hidden" name="role" value="ROLE_AGENT" />
+
+                <div class="form-group">
+                    <label>Corporate Email Address</label>
+                    <input type="email" name="email" class="form-control" required placeholder="agent@company.com" autocomplete="email" />
+                </div>
+                <div class="form-group">
+                    <label>Secure Master Password</label>
+                    <input type="password" name="password" class="form-control" required placeholder="Enter a secure password" minlength="6" autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn-register">Register Management Profile</button>
+            </form>
+            <a href="/login" class="back-link"><i class="fa-solid fa-arrow-left"></i> Already have an account? Log In</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1026 @@
+2026-05-22 21:37:18.653 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:37:18.707 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 8888 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:37:18.708 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:37:18.710 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:37:21.775 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:37:21.877 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 91 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:37:22.863 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:37:22.880 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:37:22.883 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:37:22.883 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:37:22.977 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:37:22.978 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4214 ms
+2026-05-22 21:37:23.040 [main] WARN  org.springframework.aop.framework.CglibAopProxy - Unable to proxy interface-implementing method [public final void org.springframework.web.filter.OncePerRequestFilter.doFilter(jakarta.servlet.ServletRequest,jakarta.servlet.ServletResponse,jakarta.servlet.FilterChain) throws jakarta.servlet.ServletException,java.io.IOException] because it is marked as final, consider using interface-based JDK proxies instead.
+2026-05-22 21:37:23.040 [main] WARN  org.springframework.aop.framework.CglibAopProxy - Unable to proxy interface-implementing method [public final void org.springframework.web.filter.GenericFilterBean.init(jakarta.servlet.FilterConfig) throws jakarta.servlet.ServletException] because it is marked as final, consider using interface-based JDK proxies instead.
+2026-05-22 21:37:23.111 [main] ERROR o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Exception starting filter [jwtAuthenticationFilter]
+java.lang.NullPointerException: Cannot invoke "org.apache.commons.logging.Log.isDebugEnabled()" because "this.logger" is null
+	at org.springframework.web.filter.GenericFilterBean.init(GenericFilterBean.java:239)
+	at org.apache.catalina.core.ApplicationFilterConfig.initFilter(ApplicationFilterConfig.java:263)
+	at org.apache.catalina.core.ApplicationFilterConfig.<init>(ApplicationFilterConfig.java:102)
+	at org.apache.catalina.core.StandardContext.filterStart(StandardContext.java:4301)
+	at org.apache.catalina.core.StandardContext.startInternal(StandardContext.java:4916)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1332)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1322)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:866)
+	at org.apache.catalina.core.StandardHost.startInternal(StandardHost.java:845)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1332)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1322)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:866)
+	at org.apache.catalina.core.StandardEngine.startInternal(StandardEngine.java:240)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.StandardService.startInternal(StandardService.java:433)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.StandardServer.startInternal(StandardServer.java:921)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.startup.Tomcat.start(Tomcat.java:437)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:126)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:499)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:218)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:188)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:162)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:618)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:146)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:334)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at com.realestate.leasetenant.LeasetenantApplication.main(LeasetenantApplication.java:12)
+2026-05-22 21:37:23.115 [main] ERROR org.apache.catalina.core.StandardContext - One or more Filters failed to start. Full details will be found in the appropriate container log file
+2026-05-22 21:37:23.116 [main] ERROR org.apache.catalina.core.StandardContext - Context [] startup failed due to previous errors
+2026-05-22 21:37:23.135 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:37:23.209 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Pausing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:37:23.209 [main] INFO  org.apache.catalina.core.StandardService - Stopping service [Tomcat]
+2026-05-22 21:37:23.210 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Stopping ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:37:23.213 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Destroying ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:37:23.213 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Unable to start web server
+2026-05-22 21:37:23.223 [main] INFO  o.s.b.a.logging.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-05-22 21:37:23.252 [main] ERROR org.springframework.boot.SpringApplication - Application run failed
+org.springframework.context.ApplicationContextException: Unable to start web server
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:618)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:146)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:334)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at com.realestate.leasetenant.LeasetenantApplication.main(LeasetenantApplication.java:12)
+Caused by: org.springframework.boot.web.server.WebServerException: Unable to start embedded Tomcat
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:145)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:499)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:218)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:188)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:162)
+	... 8 common frames omitted
+Caused by: java.lang.IllegalStateException: StandardEngine[Tomcat].StandardHost[localhost].TomcatEmbeddedContext[] failed to start
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.rethrowDeferredStartupExceptions(TomcatWebServer.java:207)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:129)
+	... 13 common frames omitted
+2026-05-22 21:38:38.444 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:38:38.503 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 8864 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:38:38.504 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:38:38.505 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:38:39.928 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:38:40.070 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 132 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:38:40.996 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:38:41.010 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:38:41.013 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:38:41.014 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:38:41.106 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:38:41.107 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 2546 ms
+2026-05-22 21:38:41.163 [main] WARN  org.springframework.aop.framework.CglibAopProxy - Unable to proxy interface-implementing method [public final void org.springframework.web.filter.OncePerRequestFilter.doFilter(jakarta.servlet.ServletRequest,jakarta.servlet.ServletResponse,jakarta.servlet.FilterChain) throws jakarta.servlet.ServletException,java.io.IOException] because it is marked as final, consider using interface-based JDK proxies instead.
+2026-05-22 21:38:41.163 [main] WARN  org.springframework.aop.framework.CglibAopProxy - Unable to proxy interface-implementing method [public final void org.springframework.web.filter.GenericFilterBean.init(jakarta.servlet.FilterConfig) throws jakarta.servlet.ServletException] because it is marked as final, consider using interface-based JDK proxies instead.
+2026-05-22 21:38:41.245 [main] ERROR o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Exception starting filter [jwtAuthenticationFilter]
+java.lang.NullPointerException: Cannot invoke "org.apache.commons.logging.Log.isDebugEnabled()" because "this.logger" is null
+	at org.springframework.web.filter.GenericFilterBean.init(GenericFilterBean.java:239)
+	at org.apache.catalina.core.ApplicationFilterConfig.initFilter(ApplicationFilterConfig.java:263)
+	at org.apache.catalina.core.ApplicationFilterConfig.<init>(ApplicationFilterConfig.java:102)
+	at org.apache.catalina.core.StandardContext.filterStart(StandardContext.java:4301)
+	at org.apache.catalina.core.StandardContext.startInternal(StandardContext.java:4916)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1332)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1322)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:866)
+	at org.apache.catalina.core.StandardHost.startInternal(StandardHost.java:845)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1332)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1322)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:866)
+	at org.apache.catalina.core.StandardEngine.startInternal(StandardEngine.java:240)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.StandardService.startInternal(StandardService.java:433)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.StandardServer.startInternal(StandardServer.java:921)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.startup.Tomcat.start(Tomcat.java:437)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:126)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:499)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:218)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:188)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:162)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:618)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:146)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:334)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at com.realestate.leasetenant.LeasetenantApplication.main(LeasetenantApplication.java:12)
+2026-05-22 21:38:41.249 [main] ERROR org.apache.catalina.core.StandardContext - One or more Filters failed to start. Full details will be found in the appropriate container log file
+2026-05-22 21:38:41.250 [main] ERROR org.apache.catalina.core.StandardContext - Context [] startup failed due to previous errors
+2026-05-22 21:38:41.272 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:38:41.315 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Pausing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:38:41.316 [main] INFO  org.apache.catalina.core.StandardService - Stopping service [Tomcat]
+2026-05-22 21:38:41.317 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Stopping ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:38:41.319 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Destroying ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:38:41.320 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Unable to start web server
+2026-05-22 21:38:41.329 [main] INFO  o.s.b.a.logging.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-05-22 21:38:41.357 [main] ERROR org.springframework.boot.SpringApplication - Application run failed
+org.springframework.context.ApplicationContextException: Unable to start web server
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:618)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:146)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:334)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at com.realestate.leasetenant.LeasetenantApplication.main(LeasetenantApplication.java:12)
+Caused by: org.springframework.boot.web.server.WebServerException: Unable to start embedded Tomcat
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:145)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:499)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:218)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:188)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:162)
+	... 8 common frames omitted
+Caused by: java.lang.IllegalStateException: StandardEngine[Tomcat].StandardHost[localhost].TomcatEmbeddedContext[] failed to start
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.rethrowDeferredStartupExceptions(TomcatWebServer.java:207)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:129)
+	... 13 common frames omitted
+2026-05-22 21:40:19.433 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:40:19.494 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 11228 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:40:19.495 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:40:19.496 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:40:20.246 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:40:20.352 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 98 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:40:20.936 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:40:20.947 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:40:20.951 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:40:20.951 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:40:21.018 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:40:21.018 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1472 ms
+2026-05-22 21:40:21.049 [main] WARN  org.springframework.aop.framework.CglibAopProxy - Unable to proxy interface-implementing method [public final void org.springframework.web.filter.OncePerRequestFilter.doFilter(jakarta.servlet.ServletRequest,jakarta.servlet.ServletResponse,jakarta.servlet.FilterChain) throws jakarta.servlet.ServletException,java.io.IOException] because it is marked as final, consider using interface-based JDK proxies instead.
+2026-05-22 21:40:21.050 [main] WARN  org.springframework.aop.framework.CglibAopProxy - Unable to proxy interface-implementing method [public final void org.springframework.web.filter.GenericFilterBean.init(jakarta.servlet.FilterConfig) throws jakarta.servlet.ServletException] because it is marked as final, consider using interface-based JDK proxies instead.
+2026-05-22 21:40:21.097 [main] ERROR o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Exception starting filter [jwtAuthenticationFilter]
+java.lang.NullPointerException: Cannot invoke "org.apache.commons.logging.Log.isDebugEnabled()" because "this.logger" is null
+	at org.springframework.web.filter.GenericFilterBean.init(GenericFilterBean.java:239)
+	at org.apache.catalina.core.ApplicationFilterConfig.initFilter(ApplicationFilterConfig.java:263)
+	at org.apache.catalina.core.ApplicationFilterConfig.<init>(ApplicationFilterConfig.java:102)
+	at org.apache.catalina.core.StandardContext.filterStart(StandardContext.java:4301)
+	at org.apache.catalina.core.StandardContext.startInternal(StandardContext.java:4916)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1332)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1322)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:866)
+	at org.apache.catalina.core.StandardHost.startInternal(StandardHost.java:845)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1332)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1322)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:866)
+	at org.apache.catalina.core.StandardEngine.startInternal(StandardEngine.java:240)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.StandardService.startInternal(StandardService.java:433)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.core.StandardServer.startInternal(StandardServer.java:921)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:171)
+	at org.apache.catalina.startup.Tomcat.start(Tomcat.java:437)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:126)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:499)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:218)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:188)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:162)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:618)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:146)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:334)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at com.realestate.leasetenant.LeasetenantApplication.main(LeasetenantApplication.java:12)
+2026-05-22 21:40:21.100 [main] ERROR org.apache.catalina.core.StandardContext - One or more Filters failed to start. Full details will be found in the appropriate container log file
+2026-05-22 21:40:21.100 [main] ERROR org.apache.catalina.core.StandardContext - Context [] startup failed due to previous errors
+2026-05-22 21:40:21.112 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:40:21.143 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Pausing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:40:21.144 [main] INFO  org.apache.catalina.core.StandardService - Stopping service [Tomcat]
+2026-05-22 21:40:21.145 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Stopping ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:40:21.146 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Destroying ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:40:21.147 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Unable to start web server
+2026-05-22 21:40:21.154 [main] INFO  o.s.b.a.logging.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-05-22 21:40:21.168 [main] ERROR org.springframework.boot.SpringApplication - Application run failed
+org.springframework.context.ApplicationContextException: Unable to start web server
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:618)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:146)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:334)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at com.realestate.leasetenant.LeasetenantApplication.main(LeasetenantApplication.java:12)
+Caused by: org.springframework.boot.web.server.WebServerException: Unable to start embedded Tomcat
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:145)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:499)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:218)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:188)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:162)
+	... 8 common frames omitted
+Caused by: java.lang.IllegalStateException: StandardEngine[Tomcat].StandardHost[localhost].TomcatEmbeddedContext[] failed to start
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.rethrowDeferredStartupExceptions(TomcatWebServer.java:207)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:129)
+	... 13 common frames omitted
+2026-05-22 21:42:17.897 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:42:17.945 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 27780 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:42:17.946 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:42:17.947 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:42:18.645 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:42:18.737 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 77 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:42:19.227 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:42:19.238 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:42:19.241 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:42:19.241 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:42:19.297 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:42:19.297 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1294 ms
+2026-05-22 21:42:19.342 [main] DEBUG c.r.leasetenant.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-05-22 21:42:19.449 [main] INFO  org.hibernate.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-22 21:42:19.547 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-05-22 21:42:19.596 [main] INFO  o.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-05-22 21:42:19.837 [main] INFO  o.s.o.j.persistenceunit.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-22 21:42:19.874 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-22 21:42:20.199 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@4e96cb04
+2026-05-22 21:42:20.201 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-22 21:42:21.295 [main] INFO  o.h.e.t.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-22 21:42:21.389 [main] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:42:21.782 [main] INFO  o.s.data.jpa.repository.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-22 21:42:22.646 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@62048ab, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@173039b5, org.springframework.security.web.context.SecurityContextHolderFilter@7de4bd8f, org.springframework.security.web.header.HeaderWriterFilter@70b2819f, org.springframework.web.filter.CorsFilter@6005cfe5, org.springframework.security.web.authentication.logout.LogoutFilter@3794621d, com.realestate.leasetenant.config.JwtAuthenticationFilter@5bf9ea6b, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@5c863996, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@2a97b4b8, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@250fc0d1, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@37635407, org.springframework.security.web.access.ExceptionTranslationFilter@52268f73, org.springframework.security.web.access.intercept.AuthorizationFilter@75fb04ee]
+2026-05-22 21:42:22.947 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:42:22.992 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8081 (http) with context path ''
+2026-05-22 21:42:22.997 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Started LeasetenantApplication in 5.497 seconds (process running for 5.844)
+2026-05-22 21:42:23.079 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:42:23.106 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:42:23.110 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:42:23.113 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:42:23.116 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:42:23.119 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:43:26.540 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:43:26.605 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 26648 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:43:26.606 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:43:26.607 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:43:27.613 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:43:27.741 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 115 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:43:28.668 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:43:28.684 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:43:28.687 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:43:28.689 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:43:28.772 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:43:28.772 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 2108 ms
+2026-05-22 21:43:28.858 [main] DEBUG c.r.leasetenant.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-05-22 21:43:29.015 [main] INFO  org.hibernate.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-22 21:43:29.114 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-05-22 21:43:29.156 [main] INFO  o.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-05-22 21:43:29.463 [main] INFO  o.s.o.j.persistenceunit.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-22 21:43:29.501 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-22 21:43:29.874 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@5256fbc
+2026-05-22 21:43:29.878 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-22 21:43:30.938 [main] INFO  o.h.e.t.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-22 21:43:31.017 [main] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:43:31.486 [main] INFO  o.s.data.jpa.repository.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-22 21:43:32.419 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@3dcc59f5, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@16b1dee7, org.springframework.security.web.context.SecurityContextHolderFilter@25e95d04, org.springframework.security.web.header.HeaderWriterFilter@6005cfe5, org.springframework.web.filter.CorsFilter@690337df, org.springframework.security.web.authentication.logout.LogoutFilter@27d6ff8c, com.realestate.leasetenant.config.JwtAuthenticationFilter@7c96c85, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@1ad4ff2a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@46b376bb, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@64a9719a, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@f62ae87, org.springframework.security.web.access.ExceptionTranslationFilter@62048ab, org.springframework.security.web.access.intercept.AuthorizationFilter@19f72e12]
+2026-05-22 21:43:32.798 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:43:32.806 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-05-22 21:43:32.810 [main] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:43:32.813 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-05-22 21:43:32.822 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-05-22 21:43:32.839 [main] INFO  o.s.b.a.logging.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-05-22 21:43:32.873 [main] ERROR o.s.b.diagnostics.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8081 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8081 or configure this application to listen on another port.
+
+2026-05-22 21:43:40.216 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:43:40.265 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 12428 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:43:40.265 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:43:40.266 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:43:41.217 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:43:41.319 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 90 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:43:42.207 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:43:42.219 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:43:42.223 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:43:42.223 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:43:42.323 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:43:42.324 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 2015 ms
+2026-05-22 21:43:42.410 [main] DEBUG c.r.leasetenant.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-05-22 21:43:42.548 [main] INFO  org.hibernate.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-22 21:43:42.624 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-05-22 21:43:42.662 [main] INFO  o.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-05-22 21:43:42.914 [main] INFO  o.s.o.j.persistenceunit.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-22 21:43:42.948 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-22 21:43:43.279 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@72a33316
+2026-05-22 21:43:43.283 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-22 21:43:44.250 [main] INFO  o.h.e.t.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-22 21:43:44.336 [main] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:43:44.834 [main] INFO  o.s.data.jpa.repository.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-22 21:43:45.720 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@399ef33f, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@39b752f4, org.springframework.security.web.context.SecurityContextHolderFilter@5c863996, org.springframework.security.web.header.HeaderWriterFilter@309e874, org.springframework.web.filter.CorsFilter@1990afa2, org.springframework.security.web.authentication.logout.LogoutFilter@627b5e5b, com.realestate.leasetenant.config.JwtAuthenticationFilter@66749eea, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@39a809db, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@46763680, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@6b0796d4, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@57be28d1, org.springframework.security.web.access.ExceptionTranslationFilter@68f9a4f4, org.springframework.security.web.access.intercept.AuthorizationFilter@35d128fd]
+2026-05-22 21:43:46.031 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:43:46.038 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-05-22 21:43:46.043 [main] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:43:46.044 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-05-22 21:43:46.052 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-05-22 21:43:46.065 [main] INFO  o.s.b.a.logging.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-05-22 21:43:46.088 [main] ERROR o.s.b.diagnostics.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8081 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8081 or configure this application to listen on another port.
+
+2026-05-22 21:44:09.824 [SpringApplicationShutdownHook] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:44:09.826 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-05-22 21:44:09.831 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-05-22 21:44:36.335 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-22 21:44:36.374 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Starting LeasetenantApplication using Java 21.0.10 with PID 23316 (C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant\target\classes started by 2492251 in C:\Users\2492251\OneDrive - Cognizant\Desktop\updated\leasetenant)
+2026-05-22 21:44:36.375 [main] DEBUG com.realestate.leasetenant.LeasetenantApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-22 21:44:36.376 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-22 21:44:37.248 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-22 21:44:37.360 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 98 ms. Found 12 JPA repository interfaces.
+2026-05-22 21:44:38.155 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-05-22 21:44:38.169 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:44:38.172 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-22 21:44:38.173 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-22 21:44:38.264 [main] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-22 21:44:38.266 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1846 ms
+2026-05-22 21:44:38.363 [main] DEBUG c.r.leasetenant.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-05-22 21:44:38.543 [main] INFO  org.hibernate.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-22 21:44:38.624 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-05-22 21:44:38.665 [main] INFO  o.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-05-22 21:44:38.965 [main] INFO  o.s.o.j.persistenceunit.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-22 21:44:39.010 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-22 21:44:39.319 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@5256fbc
+2026-05-22 21:44:39.323 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-22 21:44:40.368 [main] INFO  o.h.e.t.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-22 21:44:40.460 [main] INFO  o.s.orm.jpa.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-22 21:44:41.029 [main] INFO  o.s.data.jpa.repository.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-22 21:44:42.095 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@4fc28b23, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1b58788a, org.springframework.security.web.context.SecurityContextHolderFilter@12568b11, org.springframework.security.web.header.HeaderWriterFilter@53e1cd6b, org.springframework.web.filter.CorsFilter@31881213, org.springframework.security.web.authentication.logout.LogoutFilter@4001dc35, com.realestate.leasetenant.config.JwtAuthenticationFilter@15c6027d, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@48e0e779, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@69554e5a, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7244d87, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@2162e4a, org.springframework.security.web.access.ExceptionTranslationFilter@bc70176, org.springframework.security.web.access.intercept.AuthorizationFilter@50be5d6f]
+2026-05-22 21:44:42.436 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-22 21:44:42.464 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8081 (http) with context path ''
+2026-05-22 21:44:42.472 [main] INFO  com.realestate.leasetenant.LeasetenantApplication - Started LeasetenantApplication in 6.56 seconds (process running for 6.91)
+2026-05-22 21:44:42.612 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:44:42.638 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:44:42.641 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:44:42.645 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:44:42.649 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:44:42.653 [main] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:44:56.102 [http-nio-8081-exec-1] INFO  o.a.c.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-22 21:44:56.102 [http-nio-8081-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-22 21:44:56.102 [http-nio-8081-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2026-05-22 21:44:56.169 [http-nio-8081-exec-1] INFO  c.realestate.leasetenant.controller.AuthController - ▶ REQUEST  | AuthController.login() | Args: []
+2026-05-22 21:44:56.169 [http-nio-8081-exec-1] INFO  c.realestate.leasetenant.controller.AuthController - ◀ RESPONSE | AuthController.login() | Duration: 0ms | Result: login
+2026-05-22 21:44:56.797 [http-nio-8081-exec-2] INFO  c.realestate.leasetenant.controller.AuthController - ▶ REQUEST  | AuthController.login() | Args: []
+2026-05-22 21:44:56.798 [http-nio-8081-exec-2] INFO  c.realestate.leasetenant.controller.AuthController - ◀ RESPONSE | AuthController.login() | Duration: 0ms | Result: login
+2026-05-22 21:45:07.116 [http-nio-8081-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:45:07.251 [http-nio-8081-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:45:07.268 [http-nio-8081-exec-5] INFO  c.r.leasetenant.controller.TenantPortalController - ▶ REQUEST  | TenantPortalController.dashboard() | Args: [UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [U..., {}]
+2026-05-22 21:45:07.270 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:45:07.304 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        t1_0.tenantId,
+        t1_0.currentUnitId,
+        t1_0.email,
+        t1_0.firstName,
+        t1_0.lastName,
+        t1_0.phone,
+        t1_0.status 
+    from
+        Tenant t1_0 
+    where
+        t1_0.tenantId=?
+2026-05-22 21:45:07.317 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        wo1_0.workOrderId,
+        wo1_0.assignedTechnicianId,
+        wo1_0.description,
+        wo1_0.priority,
+        wo1_0.reportedOn,
+        wo1_0.resolutionNotes,
+        wo1_0.status,
+        wo1_0.tenantId,
+        wo1_0.unitId 
+    from
+        workorder wo1_0
+2026-05-22 21:45:07.325 [http-nio-8081-exec-5] DEBUG com.realestate.leasetenant.service.BillingService - ➤ SERVICE CALL | BillingService.getInvoicesForTenant()
+2026-05-22 21:45:07.335 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        i1_0.invoiceId,
+        i1_0.amountDue,
+        i1_0.dueDate,
+        i1_0.invoiceDate,
+        i1_0.leaseId,
+        i1_0.status 
+    from
+        Invoice i1_0
+2026-05-22 21:45:07.335 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0 
+    where
+        l1_0.leaseId=?
+2026-05-22 21:45:07.343 [http-nio-8081-exec-5] DEBUG com.realestate.leasetenant.service.BillingService - ✔ SERVICE DONE | BillingService.getInvoicesForTenant() | Duration: 18ms
+2026-05-22 21:45:07.345 [http-nio-8081-exec-5] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ➤ SERVICE CALL | LeaseServiceImpl.getAllLeases()
+2026-05-22 21:45:07.350 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0
+2026-05-22 21:45:07.353 [http-nio-8081-exec-5] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ✔ SERVICE DONE | LeaseServiceImpl.getAllLeases() | Duration: 8ms
+2026-05-22 21:45:07.380 [http-nio-8081-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.unitId,
+        u1_0.availabilityStatus,
+        u1_0.bathrooms,
+        u1_0.bedrooms,
+        u1_0.monthlyRent,
+        u1_0.propertyId,
+        p1_0.propertyId,
+        p1_0.address,
+        p1_0.city,
+        p1_0.name,
+        p1_0.ownerId,
+        p1_0.state,
+        p1_0.status,
+        p1_0.zipCode,
+        u1_0.squareFeet,
+        u1_0.unitNumber 
+    from
+        Unit u1_0 
+    left join
+        Property p1_0 
+            on p1_0.propertyId=u1_0.propertyId 
+    where
+        u1_0.unitId=?
+2026-05-22 21:45:07.389 [http-nio-8081-exec-5] INFO  c.r.leasetenant.controller.TenantPortalController - ◀ RESPONSE | TenantPortalController.dashboard() | Duration: 120ms | Result: tenant_dashboard
+2026-05-22 21:46:09.571 [http-nio-8081-exec-8] INFO  c.realestate.leasetenant.controller.AuthController - ▶ REQUEST  | AuthController.login() | Args: []
+2026-05-22 21:46:09.571 [http-nio-8081-exec-8] INFO  c.realestate.leasetenant.controller.AuthController - ◀ RESPONSE | AuthController.login() | Duration: 0ms | Result: login
+2026-05-22 21:46:09.611 [http-nio-8081-exec-10] INFO  c.realestate.leasetenant.controller.AuthController - ▶ REQUEST  | AuthController.login() | Args: []
+2026-05-22 21:46:09.611 [http-nio-8081-exec-10] INFO  c.realestate.leasetenant.controller.AuthController - ◀ RESPONSE | AuthController.login() | Duration: 0ms | Result: login
+2026-05-22 21:46:24.039 [http-nio-8081-exec-1] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:46:24.132 [http-nio-8081-exec-1] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:46:24.152 [http-nio-8081-exec-3] INFO  c.r.leasetenant.controller.TenantPortalController - ▶ REQUEST  | TenantPortalController.dashboard() | Args: [UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [U..., {}]
+2026-05-22 21:46:24.154 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:46:24.156 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        t1_0.tenantId,
+        t1_0.currentUnitId,
+        t1_0.email,
+        t1_0.firstName,
+        t1_0.lastName,
+        t1_0.phone,
+        t1_0.status 
+    from
+        Tenant t1_0 
+    where
+        t1_0.tenantId=?
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        wo1_0.workOrderId,
+        wo1_0.assignedTechnicianId,
+        wo1_0.description,
+        wo1_0.priority,
+        wo1_0.reportedOn,
+        wo1_0.resolutionNotes,
+        wo1_0.status,
+        wo1_0.tenantId,
+        wo1_0.unitId 
+    from
+        workorder wo1_0
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG com.realestate.leasetenant.service.BillingService - ➤ SERVICE CALL | BillingService.getInvoicesForTenant()
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        i1_0.invoiceId,
+        i1_0.amountDue,
+        i1_0.dueDate,
+        i1_0.invoiceDate,
+        i1_0.leaseId,
+        i1_0.status 
+    from
+        Invoice i1_0
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0 
+    where
+        l1_0.leaseId=?
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG com.realestate.leasetenant.service.BillingService - ✔ SERVICE DONE | BillingService.getInvoicesForTenant() | Duration: 0ms
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ➤ SERVICE CALL | LeaseServiceImpl.getAllLeases()
+2026-05-22 21:46:24.165 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0
+2026-05-22 21:46:24.181 [http-nio-8081-exec-3] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ✔ SERVICE DONE | LeaseServiceImpl.getAllLeases() | Duration: 16ms
+2026-05-22 21:46:24.182 [http-nio-8081-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.unitId,
+        u1_0.availabilityStatus,
+        u1_0.bathrooms,
+        u1_0.bedrooms,
+        u1_0.monthlyRent,
+        u1_0.propertyId,
+        p1_0.propertyId,
+        p1_0.address,
+        p1_0.city,
+        p1_0.name,
+        p1_0.ownerId,
+        p1_0.state,
+        p1_0.status,
+        p1_0.zipCode,
+        u1_0.squareFeet,
+        u1_0.unitNumber 
+    from
+        Unit u1_0 
+    left join
+        Property p1_0 
+            on p1_0.propertyId=u1_0.propertyId 
+    where
+        u1_0.unitId=?
+2026-05-22 21:46:24.182 [http-nio-8081-exec-3] INFO  c.r.leasetenant.controller.TenantPortalController - ◀ RESPONSE | TenantPortalController.dashboard() | Duration: 30ms | Result: tenant_dashboard
+2026-05-22 21:47:09.457 [http-nio-8081-exec-4] INFO  c.r.leasetenant.controller.TenantPortalController - ▶ REQUEST  | TenantPortalController.profile() | Args: [UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [U..., {}]
+2026-05-22 21:47:09.459 [http-nio-8081-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:47:09.463 [http-nio-8081-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        t1_0.tenantId,
+        t1_0.currentUnitId,
+        t1_0.email,
+        t1_0.firstName,
+        t1_0.lastName,
+        t1_0.phone,
+        t1_0.status 
+    from
+        Tenant t1_0 
+    where
+        t1_0.tenantId=?
+2026-05-22 21:47:09.468 [http-nio-8081-exec-4] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ➤ SERVICE CALL | LeaseServiceImpl.getAllLeases()
+2026-05-22 21:47:09.470 [http-nio-8081-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0
+2026-05-22 21:47:09.473 [http-nio-8081-exec-4] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ✔ SERVICE DONE | LeaseServiceImpl.getAllLeases() | Duration: 5ms
+2026-05-22 21:47:09.477 [http-nio-8081-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.unitId,
+        u1_0.availabilityStatus,
+        u1_0.bathrooms,
+        u1_0.bedrooms,
+        u1_0.monthlyRent,
+        u1_0.propertyId,
+        p1_0.propertyId,
+        p1_0.address,
+        p1_0.city,
+        p1_0.name,
+        p1_0.ownerId,
+        p1_0.state,
+        p1_0.status,
+        p1_0.zipCode,
+        u1_0.squareFeet,
+        u1_0.unitNumber 
+    from
+        Unit u1_0 
+    left join
+        Property p1_0 
+            on p1_0.propertyId=u1_0.propertyId 
+    where
+        u1_0.unitId=?
+2026-05-22 21:47:09.481 [http-nio-8081-exec-4] INFO  c.r.leasetenant.controller.TenantPortalController - ◀ RESPONSE | TenantPortalController.profile() | Duration: 23ms | Result: tenant_profile
+2026-05-22 21:47:16.626 [http-nio-8081-exec-6] INFO  c.r.leasetenant.controller.TenantPortalController - ▶ REQUEST  | TenantPortalController.dashboard() | Args: [UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [U..., {}]
+2026-05-22 21:47:16.629 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        uc1_0.credentialId,
+        uc1_0.email,
+        uc1_0.isActive,
+        uc1_0.isTemporaryPassword,
+        uc1_0.password,
+        uc1_0.role,
+        uc1_0.tenantId 
+    from
+        UserCredential uc1_0 
+    where
+        uc1_0.email=?
+2026-05-22 21:47:16.636 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        t1_0.tenantId,
+        t1_0.currentUnitId,
+        t1_0.email,
+        t1_0.firstName,
+        t1_0.lastName,
+        t1_0.phone,
+        t1_0.status 
+    from
+        Tenant t1_0 
+    where
+        t1_0.tenantId=?
+2026-05-22 21:47:16.642 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        wo1_0.workOrderId,
+        wo1_0.assignedTechnicianId,
+        wo1_0.description,
+        wo1_0.priority,
+        wo1_0.reportedOn,
+        wo1_0.resolutionNotes,
+        wo1_0.status,
+        wo1_0.tenantId,
+        wo1_0.unitId 
+    from
+        workorder wo1_0
+2026-05-22 21:47:16.645 [http-nio-8081-exec-6] DEBUG com.realestate.leasetenant.service.BillingService - ➤ SERVICE CALL | BillingService.getInvoicesForTenant()
+2026-05-22 21:47:16.649 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        i1_0.invoiceId,
+        i1_0.amountDue,
+        i1_0.dueDate,
+        i1_0.invoiceDate,
+        i1_0.leaseId,
+        i1_0.status 
+    from
+        Invoice i1_0
+2026-05-22 21:47:16.651 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0 
+    where
+        l1_0.leaseId=?
+2026-05-22 21:47:16.654 [http-nio-8081-exec-6] DEBUG com.realestate.leasetenant.service.BillingService - ✔ SERVICE DONE | BillingService.getInvoicesForTenant() | Duration: 8ms
+2026-05-22 21:47:16.655 [http-nio-8081-exec-6] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ➤ SERVICE CALL | LeaseServiceImpl.getAllLeases()
+2026-05-22 21:47:16.656 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.leaseId,
+        l1_0.endDate,
+        l1_0.leaseStatus,
+        l1_0.monthlyRent,
+        l1_0.securityDeposit,
+        l1_0.startDate,
+        l1_0.tenantId,
+        l1_0.unitId 
+    from
+        Lease l1_0
+2026-05-22 21:47:16.657 [http-nio-8081-exec-6] DEBUG c.realestate.leasetenant.service.LeaseServiceImpl - ✔ SERVICE DONE | LeaseServiceImpl.getAllLeases() | Duration: 2ms
+2026-05-22 21:47:16.660 [http-nio-8081-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.unitId,
+        u1_0.availabilityStatus,
+        u1_0.bathrooms,
+        u1_0.bedrooms,
+        u1_0.monthlyRent,
+        u1_0.propertyId,
+        p1_0.propertyId,
+        p1_0.address,
+        p1_0.city,
+        p1_0.name,
+        p1_0.ownerId,
+        p1_0.state,
+        p1_0.status,
+        p1_0.zipCode,
+        u1_0.squareFeet,
+        u1_0.unitNumber 
+    from
+        Unit u1_0 
+    left join
+        Property p1_0 
+            on p1_0.propertyId=u1_0.propertyId 
+    where
+        u1_0.unitId=?
+2026-05-22 21:47:16.662 [http-nio-8081-exec-6] INFO  c.r.leasetenant.controller.TenantPortalController - ◀ RESPONSE | TenantPortalController.dashboard() | Duration: 36ms | Result: tenant_dashboard

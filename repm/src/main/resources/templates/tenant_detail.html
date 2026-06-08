@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Global Record Cockpit - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8;
+            --secondary: #1e3a8a;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #334155; --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray: #64748b;
+            --sidebar-width: 260px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            margin: 0; padding: 0; background-color: var(--light); color: var(--text-main); display: flex; min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 14px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; margin: 2px 8px; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar-nav a.active { background: var(--primary); color: white; }
+        .sidebar-nav a i { font-size: 14px; width: 16px; text-align: center; }
+
+        .main-content { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--text-muted); }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .agent-badge { background: #dbeafe; color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .btn-sign-out { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; background: var(--danger); color: white; border: none; transition: all 0.2s; }
+        .btn-sign-out:hover { background: #b91c1c; }
+
+        .full-page-wrapper {
+            min-height: calc(100vh - 66px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-context-ribbon {
+            background: linear-gradient(135deg, var(--secondary), #1d4ed8);
+            color: white;
+            padding: 30px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hero-context-ribbon h2 { margin: 0; font-size: 28px; font-weight: 700; }
+        .hero-context-ribbon p { margin: 6px 0 0 0; opacity: 0.85; font-size: 14px; }
+
+        .badge { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .badge.active { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid var(--success); }
+        .badge.inactive { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid var(--danger); }
+
+        .workspace-grid {
+            padding: 40px 4%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+        .section-card-header {
+            display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--light); padding-bottom: 12px; margin-bottom: 25px;
+        }
+        .section-card h3 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--secondary); font-weight: 700; }
+
+        /* BUTTON CONTEXT MODIFIERS */
+        .btn-action-edit { text-decoration: none; background-color: #f1f5f9; color: var(--dark); padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; border: 1px solid var(--border); transition: all 0.2s; }
+        .btn-action-edit:hover { background-color: #e2e8f0; }
+        .btn-action-cancel { text-decoration: none; background-color: #fef2f2; color: var(--danger); padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; border: 1px solid #fca5a5; }
+        .btn-action-cancel:hover { background-color: #fee2e2; }
+        .btn-inline-save { background-color: var(--success); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-inline-save:hover { background-color: #059669; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+        }
+        .info-item label { display: block; font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .info-item span { font-size: 15px; font-weight: 600; color: var(--dark); }
+        .info-item input { width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; font-weight: 600; color: var(--dark); outline: none; }
+        .info-item input:focus { border-color: var(--primary); }
+
+        .split-row-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 992px) { .split-row-grid { grid-template-columns: 1fr; } }
+
+        .alert-message { padding: 15px 4%; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--border); }
+        .alert-message.msg-success { background-color: #d1fae5; color: #065f46; }
+        .alert-message.msg-danger { background-color: #fee2e2; color: #991b1b; }
+
+        .administrative-control-dock {
+            background: white; border-top: 1px solid var(--border); padding: 20px 4%; display: flex; justify-content: space-between; align-items: center; position: sticky; bottom: 0; z-index: 900; box-shadow: 0 -4px 10px rgba(0,0,0,0.02);
+        }
+        .status-select { padding: 12px 18px; border-radius: 6px; border: 1px solid #cbd5e1; background-color: white; font-size: 14px; font-weight: 600; color: var(--dark); outline: none; min-width: 240px; cursor: pointer; }
+        .btn-update-status { background-color: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .back-nav-link { display: inline-flex; align-items: center; text-decoration: none; color: var(--gray); font-weight: 600; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-user-tie"></i></div>
+            <div>
+                <div class="brand-text">Agent Console</div>
+                <div class="brand-sub">Tenura Space</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/agent/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/agent/requests"><i class="fa-solid fa-inbox"></i> Tenant Requests</a>
+            <a href="/agent/tenants" class="active"><i class="fa-solid fa-users"></i> Tenants</a>
+            <a href="/agent/leases"><i class="fa-solid fa-file-signature"></i> Leases</a>
+            <a href="/agent/leases/new-agreement"><i class="fa-solid fa-plus-circle"></i> New Lease</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div>
+                    <div class="page-title">Tenant Record</div>
+                    <div class="page-sub">Profile / Details</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="agent-badge"><i class="fa-solid fa-user-tie"></i> LEASE AGENT</span>
+                <a href="/logout" class="btn-sign-out"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+            </div>
+        </header>
+
+        <div class="full-page-wrapper">
+        
+        <section class="hero-context-ribbon">
+            <div>
+                <h2 th:text="${tenant.firstName} + ' ' + ${tenant.lastName}">Tenant Full Name</h2>
+                <p th:text="'Account Record Identifier System Key: #' + ${tenant.tenantId}">ID: #000</p>
+            </div>
+            <span th:class="'badge ' + ${#strings.toLowerCase(tenant.status)}" th:text="${tenant.status}">ACTIVE</span>
+        </section>
+
+        <div th:if="${message}" class="alert-message msg-success" th:text="${message}">Success feedback flag</div>
+        <div th:if="${error}" class="alert-message msg-danger" th:text="${error}">Validation error feedback flag</div>
+
+        <form action="/agent/update-tenant" method="POST" class="workspace-grid">
+            <input type="hidden" name="tenantId" th:value="${tenant.tenantId}" />
+
+            <div class="section-card">
+                <div class="section-card-header">
+                    <h3>| Profile Coordinates</h3>
+                    
+                    <div>
+                        <a th:if="${param.editMode == null}" th:href="@{/agent/tenant(id=${tenant.tenantId}, editMode=true)}" class="btn-action-edit">✏️ Edit Profile</a>
+                        
+                        <div th:if="${param.editMode != null}" style="display: flex; gap: 10px;">
+                            <a th:href="@{/agent/tenant(id=${tenant.tenantId})}" class="btn-action-cancel">❌ Cancel</a>
+                            <button type="submit" class="btn-inline-save">💾 Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>First Name</label>
+                        <span th:if="${param.editMode == null}" th:text="${tenant.firstName}">First</span>
+                        <input th:if="${param.editMode != null}" type="text" name="firstName" th:value="${tenant.firstName}" required />
+                    </div>
+                    
+                    <div class="info-item">
+                        <label>Last Name</label>
+                        <span th:if="${param.editMode == null}" th:text="${tenant.lastName}">Last</span>
+                        <input th:if="${param.editMode != null}" type="text" name="lastName" th:value="${tenant.lastName}" required />
+                    </div>
+                    
+                    <div class="info-item">
+                        <label>Email Coordinates</label>
+                        <span th:if="${param.editMode == null}" th:text="${tenant.email}">tenant@example.com</span>
+                        <input th:if="${param.editMode != null}" type="email" name="email" th:value="${tenant.email}" required />
+                    </div>
+                    
+                    <div class="info-item">
+                        <label>Phone Reference</label>
+                        <span th:if="${param.editMode == null}" th:text="${tenant.phone}">(555) 000-0000</span>
+                        <input th:if="${param.editMode != null}" type="tel" name="phone" th:value="${tenant.phone}" required />
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="workspace-grid" style="padding-top: 0; flex-grow: 0;">
+            
+            <div class="section-card">
+                <h3>|| Detailed Lease Agreement Scope</h3>
+                <div class="info-grid">
+                    <div class="info-item"><label>Lease Identifier ID</label><span th:text="${lease != null ? '#' + lease.leaseId : 'No Lease Contract Associated'}">#000</span></div>
+                    <div class="info-item"><label>Monthly Rent Value</label><span th:text="${lease != null ? '₹' + lease.monthlyRent : 'Pending Authorization'}" th:style="${lease != null ? 'color: var(--primary); font-weight: bold;' : 'color: var(--gray);'}">Rent</span></div>
+                    <div class="info-item"><label>Security Deposit</label><span th:text="${lease != null and lease.securityDeposit != null ? '₹' + lease.securityDeposit : 'Pending Authorization'}">Deposit</span></div>
+                    <div class="info-item"><label>Commencement Date</label><span th:text="${lease != null ? lease.startDate : 'N/A'}">Start Date</span></div>
+                    <div class="info-item"><label>Expiration Date</label><span th:text="${lease != null ? lease.endDate : 'N/A'}" th:style="${lease != null ? 'color: #b45309;' : ''}">End Date</span></div>
+                    <div class="info-item"><label>Contract Lifecycle Status</label><span th:text="${lease != null ? lease.leaseStatus : 'INACTIVE'}">Status</span></div>
+                </div>
+            </div>
+
+            <div class="split-row-grid">
+                
+                <div class="section-card">
+                    <h3>||| Allocated Unit Specifications</h3>
+                    <div class="info-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="info-item"><label>Unit Number Designation</label><span th:text="${unit != null ? unit.unitNumber : 'No Unit Space Assigned'}">Suite 0</span></div>
+                        <div class="info-item"><label>Bedrooms Count</label><span th:text="${unit != null ? unit.bedrooms + ' Beds' : 'N/A'}">Beds</span></div>
+                        <div class="info-item"><label>Bathrooms Count</label><span th:text="${unit != null ? unit.bathrooms + ' Baths' : 'N/A'}">Baths</span></div>
+                        <div class="info-item"><label>Square Footage Metric Capacity</label><span th:text="${unit != null ? unit.squareFeet + ' sq ft' : 'N/A'}">SqFt</span></div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h3>|||| Comprehensive Parent Property Context</h3>
+                    <div class="info-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="info-item" style="grid-column: span 2;"><label>Complex Structural Property Name</label><span th:text="${property != null ? property.name : 'No Complex Structural Linked'}">Property Name</span></div>
+                        <div class="info-item" style="grid-column: span 2;"><label>Street Location Address</label><span th:text="${property != null ? property.address : 'Address Unassigned'}">Address</span></div>
+                        <div class="info-item"><label>City & State</label><span th:text="${property != null ? property.city + ', ' + property.state : 'N/A'}">City, State</span></div>
+                        <div class="info-item"><label>Zip Code Reference</label><span th:text="${property != null ? property.zipCode : 'N/A'}">Zip</span></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="administrative-control-dock">
+            <a href="/agent/tenants" class="back-nav-link">⬅ Return to Tenants Directory Hub Matrix</a>
+            
+            <form action="/agent/tenants/update-status" method="POST" class="dock-form-wrapper">
+                <input type="hidden" name="id" th:value="${tenant.tenantId}" />
+                <span style="font-size: 14px; font-weight: 700; color: var(--dark);">Profile Parameters Directives:</span>
+                <select name="status" class="status-select">
+                    <option value="ACTIVE" th:selected="${#strings.toString(tenant.status) == 'ACTIVE'}">🟢 Put to ACTIVE / OPERATIONAL Mode</option>
+                    <option value="INACTIVE" th:selected="${#strings.toString(tenant.status) == 'INACTIVE'}">🔴 Put to INACTIVE / DEACTIVATED Mode</option>
+                </select>
+                <button type="submit" class="btn-update-status">Save Execution Directives ➔</button>
+            </form>
+        </footer>
+
+    </div>
+    </div>
+
+</body>
+</html>

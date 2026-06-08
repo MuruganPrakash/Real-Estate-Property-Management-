@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lease Requests - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8; --secondary: #1e3a8a;
+            --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0;
+            --text-main: #334155; --success: #10b981; --danger: #ef4444; --gray: #64748b; --warning: #f59e0b;
+            --sidebar-width: 260px; --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; background: #f1f5f9; color: var(--text-main); display: flex; min-height: 100vh; }
+
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 14px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; margin: 2px 8px; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar-nav a.active { background: var(--primary); color: white; }
+        .sidebar-nav a i { font-size: 14px; width: 16px; text-align: center; }
+        .sidebar-divider { border: 0; border-top: 1px solid rgba(255,255,255,0.06); margin: 8px 14px; }
+        .sidebar-logout { margin: auto 8px 16px; }
+        .sidebar-logout a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #f87171; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; transition: all 0.2s; }
+        .sidebar-logout a:hover { background: rgba(239,68,68,0.1); }
+
+        .main-content { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--gray); }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .btn-danger { background: var(--danger); color: white; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .main-container { padding: 28px 32px; flex: 1; }
+
+        .alert { padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; font-weight: 600; font-size: 13px; }
+        .alert-success { background: #ecfdf5; border-left: 4px solid var(--success); color: #065f46; }
+        .alert-error { background: #fef2f2; border-left: 4px solid var(--danger); color: #991b1b; }
+
+        .card { background: white; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--card-shadow); overflow: hidden; }
+        .card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .card-title { font-size: 15px; font-weight: 800; color: var(--dark); display: flex; align-items: center; gap: 8px; }
+        .card-title i { color: var(--primary); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { background: var(--light); padding: 12px 16px; font-weight: 700; color: var(--gray); text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; text-align: left; border-bottom: 2px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-weight: 600; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+
+        .status-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .badge-PENDING { background: #fef3c7; color: #92400e; }
+        .badge-APPROVED { background: #d1fae5; color: #065f46; }
+        .badge-REJECTED { background: #fee2e2; color: #991b1b; }
+
+        .btn-sm { padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
+        .btn-approve { background: var(--success); color: white; }
+        .btn-approve:hover { background: #059669; }
+        .btn-reject { background: var(--danger); color: white; }
+        .btn-reject:hover { background: #b91c1c; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+        .empty-state i { font-size: 40px; opacity: 0.3; display: block; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-building-shield"></i></div>
+        <div>
+            <div class="brand-text">Agent Console</div>
+            <div class="brand-sub">Tenura Space</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav" style="margin-top:16px;">
+        <a href="/agent/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="/agent/requests"><i class="fa-solid fa-inbox"></i> Access Requests</a>
+        <a href="/agent/lease-requests" class="active"><i class="fa-solid fa-file-signature"></i> Lease Requests</a>
+        <a href="/agent/tenants"><i class="fa-solid fa-users"></i> Tenants</a>
+        <a href="/agent/leases"><i class="fa-solid fa-file-contract"></i> Leases</a>
+    </nav>
+    <div class="sidebar-logout">
+        <hr class="sidebar-divider">
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+    </div>
+</aside>
+
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <div class="page-title">Lease Requests</div>
+            <div class="page-sub"><i class="fa-solid fa-house" style="font-size:9px;"></i> Agent / Lease Requests</div>
+        </div>
+        <div class="topbar-right">
+            <a href="/logout" class="btn-danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-file-signature"></i> Tenant Lease Requests</div>
+                <span style="font-size:11px; color:var(--gray); font-weight:600;" th:text="${leaseRequests.size()} + ' total request(s)'">0 requests</span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(leaseRequests)}" class="empty-state">
+                <i class="fa-solid fa-file-circle-check"></i>
+                <p style="font-size:14px; font-weight:600;">No lease requests submitted yet.</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(leaseRequests)}" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tenant</th>
+                            <th>Unit</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Signature</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="lr : ${leaseRequests}">
+                            <td th:text="'#LR-' + ${lr.leaseRequestId}" style="color:var(--primary); font-weight:700;"></td>
+                            <td>
+                                <th:block th:each="t : ${tenants}" th:if="${t.tenantId == lr.tenantId}">
+                                    <span th:text="${t.firstName + ' ' + t.lastName}">Tenant</span>
+                                    <br><small style="color:var(--gray);" th:text="${t.email}">email</small>
+                                </th:block>
+                            </td>
+                            <td>
+                                <th:block th:each="u : ${units}" th:if="${u.unitId == lr.unitId}">
+                                    <span th:text="${u.unitNumber}">Unit</span>
+                                    <br><small style="color:var(--gray);" th:text="'₹' + ${u.monthlyRent} + '/mo'">rent</small>
+                                </th:block>
+                            </td>
+                            <td th:text="${lr.startDate}">2026-06-01</td>
+                            <td th:text="${lr.endDate}">2027-06-01</td>
+                            <td th:text="${lr.tenantSignature}" style="font-style:italic;">Signature</td>
+                            <td th:text="${#temporals.format(lr.submittedOn, 'dd MMM yyyy')}">28 May 2026</td>
+                            <td><span th:class="'status-badge badge-' + ${lr.status.name()}" th:text="${lr.status}">PENDING</span></td>
+                            <td>
+                                <div th:if="${lr.status.name() == 'PENDING'}" style="display:flex; gap:6px;">
+                                    <form th:action="@{/agent/lease-requests/approve}" method="POST" style="margin:0;">
+                                        <input type="hidden" name="leaseRequestId" th:value="${lr.leaseRequestId}" />
+                                        <button type="submit" class="btn-sm btn-approve"><i class="fa-solid fa-check"></i> Approve</button>
+                                    </form>
+                                    <form th:action="@{/agent/lease-requests/reject}" method="POST" style="margin:0;">
+                                        <input type="hidden" name="leaseRequestId" th:value="${lr.leaseRequestId}" />
+                                        <button type="submit" class="btn-sm btn-reject"><i class="fa-solid fa-xmark"></i> Reject</button>
+                                    </form>
+                                </div>
+                                <div th:if="${lr.status.name() == 'APPROVED'}" style="display:flex; flex-direction:column; gap:6px;">
+                                    <span style="color:var(--success); font-size:11px; font-weight:700;"><i class="fa-solid fa-check-circle"></i> Approved</span>
+                                    <a th:href="@{/agent/lease-requests/create-lease(leaseRequestId=${lr.leaseRequestId})}" class="btn-sm" style="background:var(--primary); color:white; text-decoration:none;"><i class="fa-solid fa-plus"></i> Create Lease</a>
+                                </div>
+                                <span th:if="${lr.status.name() == 'REJECTED'}" style="color:var(--danger); font-size:11px; font-weight:700;"><i class="fa-solid fa-times-circle"></i> Rejected</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

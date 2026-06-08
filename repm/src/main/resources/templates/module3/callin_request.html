@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AM Call-In Request Entry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e3a8a; --dark: #0f172a; --border: #e2e8f0; --card-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04); }
+        * { box-sizing: border-box; }
+        body { background-color: #f0f4f8; font-family: 'Inter', system-ui, sans-serif; margin: 0; padding: 0; }
+        .sidebar-wrapper { width: 250px; background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%); height: 100vh; position: fixed; top: 0; left: 0; padding: 24px 16px; z-index: 1000; color: white; transition: transform 0.3s ease; overflow-y: auto; }
+        .sidebar-wrapper.collapsed { transform: translateX(-250px); }
+        .sidebar-brand { font-size: 15px; font-weight: 800; margin-bottom: 32px; text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand span { font-size: 22px; }
+        .sidebar-menu-links .nav-link { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: rgba(255,255,255,0.6); font-weight: 500; font-size: 13px; border-radius: 8px; text-decoration: none; margin-bottom: 4px; transition: all 0.15s; }
+        .sidebar-menu-links .nav-link.active { background: rgba(255,255,255,0.12); color: white; font-weight: 600; }
+        .sidebar-menu-links .nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+        .sidebar-menu-links .nav-link .icon { font-size: 16px; width: 20px; text-align: center; }
+        .top-navbar { position: fixed; top: 0; left: 250px; right: 0; height: 56px; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 900; transition: left 0.3s ease; }
+        .top-navbar.expanded { left: 0; }
+        .top-navbar h6 { margin: 0; font-weight: 700; color: var(--dark); font-size: 14px; }
+        .toggle-btn { background: none; border: none; font-size: 20px; color: #64748b; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+        .toggle-btn:hover { background: #f1f5f9; color: var(--dark); }
+        .workspace-main-panel { margin-left: 250px; margin-top: 56px; padding: 24px; transition: margin-left 0.3s ease; }
+        .workspace-main-panel.expanded { margin-left: 0; }
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+        .page-header h5 { margin: 0; font-weight: 800; color: var(--dark); font-size: 20px; }
+        .action-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background 0.2s; }
+        .action-btn:hover { background: #1e40af; }
+        .info-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .info-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 24px; box-shadow: var(--card-shadow); }
+        .info-card .info-icon { font-size: 32px; margin-bottom: 12px; }
+        .info-card h6 { font-weight: 700; color: var(--dark); margin-bottom: 6px; font-size: 14px; }
+        .info-card p { color: #64748b; font-size: 12px; margin: 0; line-height: 1.5; }
+        .form-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1100; backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        .form-overlay.show { display: flex; }
+        .form-card { background: white; border-radius: 14px; padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 25px 50px rgba(0,0,0,0.15); position: relative; animation: slideUp 0.25s ease; }
+        @keyframes slideUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+        .form-card .close-form { position: absolute; top: 14px; right: 14px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; color: #64748b; }
+        .form-card .close-form:hover { background: #e2e8f0; color: var(--dark); }
+        .form-card h5 { font-weight: 800; color: var(--dark); margin-bottom: 4px; font-size: 16px; }
+        .form-card p { color: #64748b; font-size: 12px; margin-bottom: 20px; }
+        .form-card label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 5px; display: block; }
+        .form-card .form-control, .form-card .form-select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+        .form-card .form-control:focus, .form-card .form-select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 999; backdrop-filter: blur(2px); }
+        .overlay.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar-wrapper" id="sidebar">
+        <div class="sidebar-brand"><span><i class="bi bi-tools"></i></span> M-Desk</div>
+        <div class="sidebar-menu-links">
+            <a href="/maintenance/dashboard" class="nav-link"><span class="icon"><i class="bi bi-speedometer2"></i></span> Dashboard</a>
+            <a href="/maintenance/callin" class="nav-link active"><span class="icon"><i class="bi bi-telephone-inbound"></i></span> Call-In Request</a>
+            <a href="/maintenance/specialists" class="nav-link"><span class="icon"><i class="bi bi-people"></i></span> Specialists</a>
+            <a href="/maintenance/history" class="nav-link"><span class="icon"><i class="bi bi-clock-history"></i></span> Complaint History</a>
+        </div>
+    </div>
+    <nav class="top-navbar" id="topNavbar">
+        <div class="d-flex align-items-center gap-2">
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+            <h6>Maintenance Operations</h6>
+        </div>
+        <a href="/logout" class="btn btn-sm fw-semibold px-3 py-1" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; font-size:12px; border-radius:6px; text-decoration:none;"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </nav>
+
+    <div class="workspace-main-panel" id="mainPanel">
+        <div th:if="${success}" class="alert alert-success py-2 px-3 small fw-semibold mb-3" style="border-radius:8px;" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger py-2 px-3 small fw-semibold mb-3" style="border-radius:8px;" th:text="${error}"></div>
+
+        <div class="page-header">
+            <h5><i class="bi bi-telephone"></i> Call-In Request Center</h5>
+            <button class="action-btn" onclick="document.getElementById('formOverlay').classList.add('show')">+ New Complaint</button>
+        </div>
+
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-icon"><i class="bi bi-telephone-fill"></i></div>
+                <h6>Phone Requests</h6>
+                <p>Log maintenance complaints received via phone calls from residents who cannot access the portal.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon"><i class="bi bi-lightning-fill"></i></div>
+                <h6>Instant Processing</h6>
+                <p>Complaints are immediately queued for triage and assigned a work order ID for tracking.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon"><i class="bi bi-bell-fill"></i></div>
+                <h6>Auto Notification</h6>
+                <p>Tenants receive confirmation and the maintenance team is alerted for priority assignment.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-overlay" id="formOverlay">
+        <div class="form-card">
+            <button class="close-form" onclick="document.getElementById('formOverlay').classList.remove('show')">&times;</button>
+            <h5><i class="bi bi-pencil-square"></i> Log Call-In Request</h5>
+            <p>File a maintenance complaint on behalf of a resident.</p>
+            <form th:action="@{/maintenance/ticket/manual-register}" method="POST">
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label>Unit ID *</label>
+                        <input type="number" name="unitId" class="form-control" required placeholder="Ex: 102" />
+                    </div>
+                    <div class="col-6">
+                        <label>Tenant ID</label>
+                        <input type="number" name="tenantId" class="form-control" placeholder="Optional" />
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label>Complaint Statement *</label>
+                    <textarea name="description" class="form-control" rows="4" placeholder="Describe the issue..." required minlength="10"></textarea>
+                </div>
+                <button type="submit" class="btn w-100 fw-bold py-2" style="background:#2563eb; color:white; border-radius:8px; font-size:13px;">Submit Complaint</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainPanel').classList.toggle('expanded');
+            document.getElementById('topNavbar').classList.toggle('expanded');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

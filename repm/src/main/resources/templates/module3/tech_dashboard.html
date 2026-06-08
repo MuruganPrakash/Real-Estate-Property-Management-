@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Workspace Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e3a8a; --accent: #2563eb; --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0; --card-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04); }
+        * { box-sizing: border-box; }
+        body { background-color: #f0f4f8; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+
+        /* Sidebar */
+        .sidebar-wrapper { width: 250px; background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%); height: 100vh; position: fixed; top: 0; left: 0; padding: 24px 16px; z-index: 1000; color: white; transition: transform 0.3s ease; overflow-y: auto; }
+        .sidebar-wrapper.collapsed { transform: translateX(-250px); }
+        .sidebar-brand { font-size: 15px; font-weight: 800; margin-bottom: 32px; text-transform: uppercase; letter-spacing: 1px; color: white; padding: 0 12px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand span { font-size: 22px; }
+        .sidebar-menu-links .nav-link { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: rgba(255,255,255,0.6); font-weight: 500; font-size: 13px; border-radius: 8px; text-decoration: none; margin-bottom: 4px; transition: all 0.15s; }
+        .sidebar-menu-links .nav-link.active { background: rgba(255,255,255,0.12); color: white; font-weight: 600; }
+        .sidebar-menu-links .nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+        .sidebar-menu-links .nav-link .icon { font-size: 16px; width: 20px; text-align: center; }
+
+        /* Top Navbar */
+        .top-navbar { position: fixed; top: 0; left: 250px; right: 0; height: 56px; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 900; transition: left 0.3s ease; }
+        .top-navbar.expanded { left: 0; }
+        .top-navbar h6 { margin: 0; font-weight: 700; color: var(--dark); font-size: 14px; }
+        .toggle-btn { background: none; border: none; font-size: 20px; color: #64748b; cursor: pointer; padding: 6px 10px; border-radius: 6px; transition: background 0.2s; }
+        .toggle-btn:hover { background: #f1f5f9; color: var(--dark); }
+
+        /* Main Panel */
+        .workspace-main-panel { margin-left: 250px; margin-top: 56px; padding: 24px; transition: margin-left 0.3s ease; }
+        .workspace-main-panel.expanded { margin-left: 0; }
+
+        /* Metric Cards */
+        .metric-card { border-radius: 10px; border: 1px solid var(--border); background: white; padding: 18px 20px; box-shadow: var(--card-shadow); transition: transform 0.15s, box-shadow 0.15s; }
+        .metric-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .metric-card .metric-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 6px; }
+        .metric-card .metric-value { font-size: 28px; font-weight: 800; color: var(--dark); line-height: 1; }
+        .metric-card .metric-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+        /* Badges */
+        .badge-status { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-OPEN { background: #eff6ff; color: #1d4ed8; }
+        .badge-IN_PROGRESS { background: #fffbeb; color: #b45309; }
+        .badge-COMPLETED { background: #ecfdf5; color: #047857; }
+
+        /* Job Cards */
+        .job-card { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--card-shadow); transition: transform 0.15s, box-shadow 0.15s; }
+        .job-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+        /* Overlay */
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.4); z-index: 999; backdrop-filter: blur(2px); }
+        .overlay.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar-wrapper" id="sidebar">
+        <div class="sidebar-brand"><span><i class="bi bi-wrench-adjustable"></i></span> Tech Portal</div>
+        <div class="sidebar-menu-links">
+            <a href="/technician/dashboard" class="nav-link active"><span class="icon"><i class="bi bi-kanban"></i></span> My Field Queue</a>
+        </div>
+    </div>
+
+    <nav class="top-navbar" id="topNavbar">
+        <div class="d-flex align-items-center gap-2">
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+            <h6>Technician Workspace</h6>
+        </div>
+        <a href="/logout" class="btn btn-sm fw-semibold px-3 py-1" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; font-size:12px; border-radius:6px; text-decoration:none;"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </nav>
+
+    <div class="workspace-main-panel" id="mainPanel">
+
+        <div th:if="${success}" class="alert alert-success py-2 px-3 small fw-semibold" style="border-radius:8px;" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger py-2 px-3 small fw-semibold" style="border-radius:8px;" th:text="${error}"></div>
+
+        <!-- Welcome Header -->
+        <div class="metric-card mb-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h5 class="fw-bold mb-1" style="color:var(--dark);" th:text="'Welcome Back, ' + ${tech.name}">Welcome Specialist</h5>
+                <span class="text-muted" style="font-size:12px;" th:text="'Specialty: ' + ${tech.specialty}">Specialty</span>
+            </div>
+            <span th:class="${tech.isAvailable} ? 'badge-status badge-COMPLETED' : 'badge-status badge-IN_PROGRESS'"
+                  th:text="${tech.isAvailable} ? 'AVAILABLE' : 'BUSY'">STATUS</span>
+        </div>
+
+        <!-- Metrics -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="metric-card d-flex align-items-center gap-3">
+                    <div class="metric-icon" style="background:#eff6ff; color:#2563eb;"><i class="bi bi-clipboard-check"></i></div>
+                    <div>
+                        <div class="metric-label">Active Tasks</div>
+                        <div class="metric-value" th:text="${activeJobsCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <h6 class="fw-bold mb-3" style="color:var(--dark); font-size:15px;"><i class="bi bi-wrench"></i> Assigned Repair Queue</h6>
+
+        <div th:if="${#lists.isEmpty(tasks)}" class="metric-card text-center py-5">
+            <span style="font-size:32px; display:block; margin-bottom:10px;"><i class="bi bi-check-circle"></i></span>
+            <h6 class="fw-bold" style="color:var(--dark);">No Assigned Tasks</h6>
+            <p class="text-muted small m-0">You're all caught up. No complaints have been routed to you.</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6 col-xl-4" th:each="t : ${tasks}">
+                <div class="job-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="fw-bold" style="color:var(--dark); font-size:13px;" th:text="'#WO-' + ${t.workOrderId}">ID</span>
+                        <span th:class="'badge-status badge-' + ${t.status.name()}" th:text="${t.status}">STATUS</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="badge px-2 py-1" style="background:#e2e8f0; color:#334155; font-size:11px; font-weight:600;" th:text="'Unit ' + ${t.unitId}">Unit</span>
+                        <p class="small mt-2 mb-0" style="color:#64748b; min-height:50px; line-height:1.6;" th:text="${t.description}">Description</p>
+                    </div>
+
+                    <div th:if="${t.status.name() == 'IN_PROGRESS'}" style="border-top:1px solid var(--border); padding-top:14px;">
+                        <label class="d-block mb-2" style="font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748b;">Resolution Notes</label>
+                        <form th:action="@{/technician/task/complete/{id}(id=${t.workOrderId})}" method="POST">
+                            <textarea name="resolutionNotes" class="form-control mb-2" rows="2" placeholder="Detail corrective action..." required minlength="6" style="border:1px solid var(--border); border-radius:8px; font-size:12px; padding:10px;"></textarea>
+                            <button type="submit" class="btn btn-sm w-100 fw-bold py-2" style="background:#047857; color:white; border-radius:8px; font-size:12px;">Mark Complete <i class="bi bi-check"></i></button>
+                        </form>
+                    </div>
+
+                    <div th:if="${t.status.name() == 'COMPLETED'}" style="border-top:1px solid var(--border); padding-top:14px;">
+                        <span class="d-block fw-bold" style="color:#047857; font-size:11px;"><i class="bi bi-check-circle-fill"></i> Resolved</span>
+                        <small class="text-muted" style="font-size:11px;" th:text="'Notes: ' + ${t.resolutionNotes}">Notes</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainPanel').classList.toggle('expanded');
+            document.getElementById('topNavbar').classList.toggle('expanded');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

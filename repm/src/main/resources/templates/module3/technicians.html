@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Specialists Availability Board</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #1e3a8a; --dark: #0f172a; --border: #e2e8f0; }
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+        .sidebar-wrapper { width: 260px; background-color: var(--primary); height: 100vh; position: fixed; top: 0; left: 0; padding: 30px 20px; z-index: 1000; color: white; border-right: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s ease; overflow-y: auto; }
+        .sidebar-wrapper.collapsed { transform: translateX(-260px); }
+        .sidebar-brand { font-size: 18px; font-weight: 800; margin-bottom: 35px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .sidebar-menu-links .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: rgba(255,255,255,0.7); font-weight: 600; font-size: 13px; border-radius: 8px; text-decoration: none; margin-bottom: 6px; transition: all 0.2s; }
+        .sidebar-menu-links .nav-link.active { background: rgba(255,255,255,0.15); color: white; }
+        .sidebar-menu-links .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+        .top-navbar { position: fixed; top: 0; left: 260px; right: 0; height: 60px; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; z-index: 900; transition: left 0.3s ease; }
+        .top-navbar.expanded { left: 0; }
+        .top-navbar h5 { margin: 0; font-weight: 700; color: var(--dark); }
+        .workspace-main-panel { margin-left: 260px; margin-top: 60px; padding: 35px; transition: margin-left 0.3s ease; display: flex; flex-direction: column; align-items: center; }
+        .workspace-main-panel.expanded { margin-left: 0; }
+        .toggle-btn { background: none; border: none; font-size: 22px; color: var(--dark); cursor: pointer; padding: 5px 10px; }
+        .content-area { width: 100%; max-width: 1100px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .stat-card h2 { color: var(--primary); margin: 0; }
+        .stat-card small { color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 999; }
+        .overlay.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar-wrapper shadow" id="sidebar">
+        <div class="sidebar-brand"><i class="bi bi-tools"></i> Central M-Desk</div>
+        <div class="sidebar-menu-links">
+            <a href="/maintenance/dashboard" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="/maintenance/callin" class="nav-link"><i class="bi bi-telephone-inbound"></i> Call-In Request</a>
+            <a href="/maintenance/dispatch" class="nav-link"><i class="bi bi-send"></i> Dispatch Personnel</a>
+            <a href="/maintenance/onboard" class="nav-link"><i class="bi bi-person-plus"></i> Onboard Specialist</a>
+            <a href="/maintenance/technicians" class="nav-link active"><i class="bi bi-person-badge"></i> Specialists Board</a>
+            <a href="/maintenance/history" class="nav-link"><i class="bi bi-clock-history"></i> Complaint History</a>
+        </div>
+    </div>
+    <nav class="top-navbar shadow-sm" id="topNavbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+            <h5>Maintenance Dashboard</h5>
+        </div>
+        <a href="/logout" class="btn btn-outline-danger btn-sm fw-bold px-3"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </nav>
+    <div class="workspace-main-panel" id="mainPanel">
+        <div class="content-area">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <h2 class="fw-bold" th:text="${totalTechnicians}">0</h2>
+                        <small>Total Technicians</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <h2 class="fw-bold text-success" th:text="${availableCount}">0</h2>
+                        <small>Available Now</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <h2 class="fw-bold text-warning" th:text="${busyCount}">0</h2>
+                        <small>Currently Busy</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm bg-white p-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-person-badge"></i> All Registered Technicians</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light text-secondary small text-uppercase">
+                            <tr><th>Name</th><th>Specialty</th><th>Email</th><th>Phone</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="t : ${technicians}">
+                                <td class="fw-bold" th:text="${t.name}">Name</td>
+                                <td th:text="${t.specialty}">Specialty</td>
+                                <td class="small text-muted" th:text="${t.email}">Email</td>
+                                <td class="small" th:text="${t.phoneNumber}">Phone</td>
+                                <td>
+                                    <span th:if="${t.isAvailable}" class="badge bg-success px-2 py-1">AVAILABLE</span>
+                                    <span th:if="${!t.isAvailable}" class="badge bg-warning text-dark px-2 py-1">BUSY</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${technicians == null || technicians.isEmpty()}">
+                                <td colspan="5" class="text-center text-muted py-4">No technicians registered.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainPanel').classList.toggle('expanded');
+            document.getElementById('topNavbar').classList.toggle('expanded');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

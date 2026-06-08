@@ -1,0 +1,119 @@
+<div th:fragment="baseContent">
+    <style>
+        .form-card { max-width: 600px; margin: 0 auto; background: white; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 18px; }
+        .form-group.full-width { grid-column: span 2; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .form-input { padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: 600; outline: none; }
+        .form-input:focus { border-color: #2563eb; }
+        .btn-save { background: #10b981; color: white; border: none; padding: 14px 20px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 15px; }
+        .btn-save:hover { background: #059669; }
+        .cancel-link { display: block; text-align: center; margin-top: 20px; text-decoration: none; color: #64748b; font-size: 13px; font-weight: 600; }
+        .section-divider { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin: 20px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; grid-column: span 2; display: flex; align-items: center; gap: 8px; }
+        .file-upload-label { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1.5px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; cursor: pointer; font-size: 12px; font-weight: 600; color: #64748b; transition: all 0.2s; }
+        .file-upload-label:hover { border-color: #10b981; color: #10b981; background: #f0fdf4; }
+        .file-upload-input { display: none; }
+        .img-preview-box { display: none; margin-top: 8px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .img-preview-box img { width: 100%; height: 130px; object-fit: cover; display: block; }
+    </style>
+
+    <div class="form-card">
+        <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 20px; color: #0f172a;"><i class="fa-solid fa-cube"></i> Onboard New Space Unit</h3>
+        <p style="margin: 0 0 30px 0; font-size: 13px; color: #64748b;">Configure interior properties, square footage size parameters, and financial baseline targets.</p>
+
+        <form th:action="@{/manager/units/add}" th:object="${unitDTO}" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Target Parent Property Asset Allocation</label>
+                    <select class="form-input" style="height: 44px; cursor: pointer;" required th:name="propertyId">
+                        <option value="" disabled selected hidden><i class="fa-solid fa-building"></i> Select structural holding parent...</option>
+                        <option th:each="p : ${properties}" 
+                                th:value="${p.propertyId}" 
+                                th:text="${p.name} + ' (ID #' + ${p.propertyId} + ')'"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Suite / Unit Designation Number</label>
+                    <input type="text" th:field="*{unitNumber}" class="form-input" placeholder="e.g. 404B" required />
+                </div>
+                <div class="form-group">
+                    <label>Sizing Floor Area (Square Feet)</label>
+                    <input type="number" th:field="*{squareFeet}" class="form-input" placeholder="e.g. 850" min="100" required />
+                </div>
+                <div class="form-group">
+                    <label>Bedrooms Capacity Count</label>
+                    <input type="number" th:field="*{bedrooms}" class="form-input" placeholder="2" min="1" required />
+                </div>
+                <div class="form-group">
+                    <label>Bathrooms Capacity Count</label>
+                    <input type="number" th:field="*{bathrooms}" class="form-input" placeholder="2" min="1" required />
+                </div>
+                <div class="form-group">
+                    <label>Monthly Target Rental Value <i class="fa-solid fa-indian-rupee-sign"></i></label>
+                    <input type="number" step="0.01" th:field="*{rentAmount}" class="form-input" placeholder="1500.00" min="1000" required />
+                </div>
+                <div class="form-group">
+                    <label>Initial Availability Framework Status</label>
+                    <select th:field="*{availabilityStatus}" class="form-input" style="height: 44px; cursor: pointer;" required>
+                        <option value="AVAILABLE" selected>AVAILABLE (Open for Active Leases)</option>
+                        <option value="OCCUPIED">OCCUPIED (Tenant Bound Active Parameter)</option>
+                        <option value="MAINTENANCE">MAINTENANCE (Offline for Repairs)</option>
+                    </select>
+                </div>
+
+                <!-- IMAGE UPLOAD SECTION -->
+                <div class="section-divider"><i class="fa-solid fa-images"></i> Unit Gallery Photos (up to 3)</div>
+
+                <div class="form-group">
+                    <label>Image 1 <i class="fa-solid fa-image"></i> Main View</label>
+                    <label for="imgInput1" class="file-upload-label">
+                        <i class="fa-solid fa-cloud-arrow-up"></i><span id="imgLabel1">Choose image 1</span>
+                    </label>
+                    <input type="file" id="imgInput1" name="imageFile1" accept="image/*" class="file-upload-input"
+                           onchange="previewUnit(this,'unitPreview1','imgLabel1')">
+                    <div class="img-preview-box" id="unitPreview1"><img src="" alt="Preview 1"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Image 2 <i class="fa-solid fa-image"></i> Interior Shot</label>
+                    <label for="imgInput2" class="file-upload-label">
+                        <i class="fa-solid fa-cloud-arrow-up"></i><span id="imgLabel2">Choose image 2</span>
+                    </label>
+                    <input type="file" id="imgInput2" name="imageFile2" accept="image/*" class="file-upload-input"
+                           onchange="previewUnit(this,'unitPreview2','imgLabel2')">
+                    <div class="img-preview-box" id="unitPreview2"><img src="" alt="Preview 2"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Image 3 <i class="fa-solid fa-image"></i> Additional View</label>
+                    <label for="imgInput3" class="file-upload-label">
+                        <i class="fa-solid fa-cloud-arrow-up"></i><span id="imgLabel3">Choose image 3</span>
+                    </label>
+                    <input type="file" id="imgInput3" name="imageFile3" accept="image/*" class="file-upload-input"
+                           onchange="previewUnit(this,'unitPreview3','imgLabel3')">
+                    <div class="img-preview-box" id="unitPreview3"><img src="" alt="Preview 3"></div>
+                </div>
+
+                <div class="form-group full-width">
+                    <button type="submit" class="btn-save"><i class="fa-solid fa-circle-plus"></i> Authorize and Mount Unit Profile</button>
+                </div>
+
+            </div>
+        </form>
+
+        <script>
+            function previewUnit(input, previewId, labelId) {
+                const box = document.getElementById(previewId);
+                const img = box.querySelector('img');
+                const label = document.getElementById(labelId);
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = e => { img.src = e.target.result; box.style.display = 'block'; label.textContent = input.files[0].name; };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        </script>
+        <a href="/manager/units" class="cancel-link"><i class="fa-solid fa-xmark"></i> Cancel Integration and Return to Registry</a>
+    </div>
+</div>

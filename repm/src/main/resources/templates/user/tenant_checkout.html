@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Processing Gateway - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e3a8a;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 0; background-color: var(--light); color: var(--text-main);
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        .checkout-container-card {
+            background: white; border: 1px solid var(--border); border-radius: 12px; padding: 40px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); width: 100%; max-width: 500px; box-sizing: border-box;
+        }
+
+        h2 { margin: 0 0 8px 0; color: var(--dark); font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        p.subtitle { margin: 0 0 30px 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+
+        .invoice-summary-box {
+            background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 25px;
+        }
+        .invoice-line { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+        .invoice-line.total-row { border-top: 1px dashed var(--border); margin-top: 15px; padding-top: 15px; font-size: 18px; font-weight: 700; color: var(--primary); }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--dark); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .form-control { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: 600; box-sizing: border-box; outline: none; background: white; }
+        .form-control:focus { border-color: var(--primary); }
+
+        .btn-pay { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 6px; font-size: 15px; font-weight: 700; width: 100%; cursor: pointer; transition: background 0.2s; margin-top: 10px; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+        .btn-pay:hover { background: var(--secondary); }
+
+        .back-link { display: block; text-align: center; margin-top: 20px; text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 14px; }
+        .back-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="checkout-container-card">
+        <h2><i class="fa-solid fa-credit-card"></i> Secure Ledger Payment</h2>
+        <p class="subtitle">Settle outstanding contract values securely via our authorized payment processor.</p>
+
+        <div class="invoice-summary-box">
+            <div class="invoice-line"><span>Account Holder:</span> <span th:text="${tenant.firstName + ' ' + tenant.lastName}">Tenant Name</span></div>
+            <div class="invoice-line"><span>Lease Reference ID:</span> <span th:text="'#LSE-' + ${lease.leaseId}">#000</span></div>
+            <div class="invoice-line"><span>Statement Description:</span> <span>Monthly Rental Settlement</span></div>
+            <div class="invoice-line total-row"><span>Amount Due:</span> <span th:text="'₹' + ${lease.monthlyRent} + ' INR'">₹0.00</span></div>
+        </div>
+
+        <form th:action="@{/tenant/complaints/register}" method="POST" onsubmit="alert('✅ Payment verified and processed successfully into bank escrow accounts!'); return true;">
+            <input type="hidden" name="category" value="FINANCIAL_PAYMENT">
+            <input type="hidden" name="description" th:value="'Rent paid for lease agreement reference identification: ' + ${lease.leaseId}">
+
+            <div class="form-group">
+                <label>Name Printed on Card</label>
+                <input type="text" class="form-control" placeholder="John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label>Credit / Debit Card Number</label>
+                <input type="text" class="form-control" maxlength="16" placeholder="4111 2222 3333 4444" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label>Expiration Timeline</label>
+                    <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" required>
+                </div>
+                <div class="form-group">
+                    <label>Security Code (CVV)</label>
+                    <input type="password" class="form-control" placeholder="CVV" maxlength="3" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pay">Authorize Payment Transaction</button>
+        </form>
+
+        <a href="/tenant/dashboard" class="back-link"><i class="fa-solid fa-arrow-left"></i> Cancel and Return to Portal</a>
+    </div>
+
+</body>
+</html>

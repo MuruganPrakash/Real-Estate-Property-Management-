@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --secondary: #1e3a8a; --dark: #0f172a; --light: #f8fafc;
+            --border: #e2e8f0; --text-main: #334155; --text-muted: #64748b;
+            --success: #10b981; --sidebar-width: 260px; --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; background: #f1f5f9; color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav { padding: 0; margin-top: 16px; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 18px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 10px; margin: 4px 10px; transition: all 0.25s ease; position: relative; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.08); color: white; transform: translateX(4px); }
+        .sidebar-nav a.active { background: linear-gradient(135deg, var(--primary), #3b82f6); color: white; box-shadow: 0 4px 15px rgba(37,99,235,0.3); }
+        .sidebar-nav a i { font-size: 15px; width: 20px; text-align: center; }
+        .sidebar-divider { border: 0; border-top: 1px solid rgba(255,255,255,0.06); margin: 8px 14px; }
+        .sidebar-logout { margin: auto 8px 16px; }
+        .sidebar-logout a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #f87171; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; transition: all 0.2s; }
+        .sidebar-logout a:hover { background: rgba(239,68,68,0.1); }
+
+        /* MAIN */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; }
+
+        /* HEADER */
+        header { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--text-muted); }
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; transition: all 0.2s; }
+        .btn-outline { border: 1.5px solid var(--primary); color: var(--primary); background: transparent; }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        /* BODY */
+        .profile-body { padding: 28px 32px; flex: 1; max-width: 900px; width: 100%; margin: 0 auto; }
+
+        /* PROFILE HERO */
+        .profile-hero { background: linear-gradient(135deg, rgba(9,13,22,0.9), rgba(37,99,235,0.8)), url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat; color: white; padding: 32px 36px; border-radius: 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 20px; }
+        .profile-avatar-lg { width: 70px; height: 70px; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; flex-shrink: 0; }
+        .profile-hero-text h2 { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; }
+        .profile-hero-text p { font-size: 13px; opacity: 0.85; margin: 0; }
+
+        /* SECTION CARD */
+        .section-card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 26px; box-shadow: var(--card-shadow); margin-bottom: 20px; }
+        .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--dark); margin: 0 0 20px 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+        .section-title i { color: var(--primary); }
+
+        /* INFO GRID */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .info-item { background: var(--light); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+        .info-item label { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .info-item span { font-size: 13px; font-weight: 700; color: var(--dark); }
+        .span-2 { grid-column: span 2; }
+        .status-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #d1fae5; color: #065f46; text-transform: uppercase; }
+
+        .no-lease-box { background: var(--light); border: 1px dashed var(--border); border-radius: 12px; padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 600; }
+        .footer-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 0 4px; }
+        .back-link { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600; transition: color 0.2s; }
+        .back-link:hover { color: var(--primary); }
+
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .main-content { margin-left: 0; } .profile-body { padding: 16px; } .info-grid { grid-template-columns: 1fr; } .span-2 { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-building-shield"></i></div>
+            <div>
+                <div class="brand-text">Tenant Workspace</div>
+                <div class="brand-sub">Tenura Space</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/tenant/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/tenant/dashboard#invoices-section"><i class="fa-solid fa-file-invoice-dollar"></i> My Invoices</a>
+            <a href="/tenant/dashboard#maintenance-section"><i class="fa-solid fa-wrench"></i> Maintenance</a>
+            <a href="/tenant/dashboard#lease-section"><i class="fa-solid fa-file-signature"></i> Lease Details</a>
+        </nav>
+        <div class="sidebar-logout">
+            <hr class="sidebar-divider">
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header>
+            <div>
+                <div class="page-title">My Profile</div>
+                <div class="page-sub">Tenant Portal / Account Details</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <a href="/tenant/profile" class="btn btn-outline"><i class="fa-solid fa-user"></i> Profile</a>
+                <a href="/logout" class="btn" style="background:#dc2626;color:white;"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+            </div>
+        </header>
+
+        <div class="profile-body">
+
+            <!-- Profile Hero -->
+            <div class="profile-hero">
+                <div class="profile-avatar-lg" th:text="${tenant.firstName != null ? #strings.substring(tenant.firstName,0,1) : 'T'}">T</div>
+                <div class="profile-hero-text">
+                    <h2 th:text="${tenant.firstName} + ' ' + ${tenant.lastName}">Tenant Name</h2>
+                    <p th:text="${tenant.email}">tenant@email.com</p>
+                </div>
+            </div>
+
+            <!-- Personal Info -->
+            <div class="section-card">
+                <div class="section-title"><i class="fa-solid fa-id-card"></i> Personal Identification</div>
+                <div class="info-grid">
+                    <div class="info-item"><label>First Name</label><span th:text="${tenant.firstName}">John</span></div>
+                    <div class="info-item"><label>Last Name</label><span th:text="${tenant.lastName}">Doe</span></div>
+                    <div class="info-item"><label>Email Address</label><span th:text="${tenant.email}">email</span></div>
+                    <div class="info-item"><label>Phone Number</label><span th:text="${tenant.phone}">+1 (555) 000-000</span></div>
+                    <div class="info-item"><label>Account Status</label><span class="status-badge" th:text="${tenant.status}">ACTIVE</span></div>
+                </div>
+            </div>
+
+            <!-- Property Info -->
+            <div class="section-card" th:if="${lease != null}">
+                <div class="section-title"><i class="fa-solid fa-building"></i> Property Details</div>
+                <div class="info-grid">
+                    <div class="info-item"><label>Property Name</label><span th:text="${propertyName}">Property</span></div>
+                    <div class="info-item"><label>Unit Number</label><span th:text="${unit != null ? unit.unitNumber : 'Unit #' + lease.unitId}">101</span></div>
+                    <div class="info-item"><label>Square Footage</label><span th:text="${unit != null ? unit.squareFeet + ' Sq.Ft.' : 'N/A'}">Area</span></div>
+                    <div class="info-item span-2"><label>Street Address</label><span th:text="${propertyAddress}">Address</span></div>
+                </div>
+            </div>
+
+            <!-- Lease Info -->
+            <div class="section-card" th:if="${lease != null}">
+                <div class="section-title"><i class="fa-solid fa-file-signature"></i> Active Lease Agreement</div>
+                <div class="info-grid">
+                    <div class="info-item"><label>Lease Reference</label><span th:text="'#LSE-' + ${lease.leaseId}" style="color:var(--primary);">LSE-0</span></div>
+                    <div class="info-item"><label>Monthly Rent</label><span th:text="'₹' + ${lease.monthlyRent} + ' INR'" style="color:var(--primary); font-weight:800;">₹0.00</span></div>
+                    <div class="info-item"><label>Security Deposit</label><span th:text="'₹' + (${lease.securityDeposit != null ? lease.securityDeposit : '0.00'}) + ' INR'">₹0.00</span></div>
+                    <div class="info-item"><label>Start Date</label><span th:text="${lease.startDate}">Date</span></div>
+                    <div class="info-item"><label>End Date</label><span th:text="${lease.endDate}" style="color:#b45309;">Date</span></div>
+                    <div class="info-item"><label>Status</label><span style="color:var(--success); font-weight:800;" th:text="${lease.leaseStatus}">ACTIVE</span></div>
+                </div>
+            </div>
+
+            <!-- No lease -->
+            <div class="no-lease-box" th:if="${lease == null}">
+                <i class="fa-solid fa-lock" style="font-size:24px; margin-bottom:10px; display:block;"></i>
+                Lease details are locked. A leasing agent will assign your unit and generate your lease agreement.
+            </div>
+
+            <!-- Change Password Section -->
+            <div class="section-card">
+                <div class="section-title"><i class="fa-solid fa-key"></i> Change Password</div>
+                
+                <div th:if="${success}" style="background:#d1fae5; color:#065f46; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:13px; font-weight:600; border-left:4px solid #10b981;" th:text="${success}"></div>
+                <div th:if="${error}" style="background:#fee2e2; color:#991b1b; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:13px; font-weight:600; border-left:4px solid #ef4444;" th:text="${error}"></div>
+
+                <form th:action="@{/tenant/change-password}" method="POST" onsubmit="return validateNewPw()">
+                    <div style="display:grid; gap:14px; max-width:400px;">
+                        <div>
+                            <label style="display:block; font-size:10px; font-weight:700; color:var(--dark); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.5px;">Current Password</label>
+                            <input type="password" name="currentPassword" required placeholder="••••••••" style="width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-weight:600; outline:none; background:var(--light); font-family:inherit; color:var(--dark);" />
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:10px; font-weight:700; color:var(--dark); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.5px;">New Password</label>
+                            <input type="password" name="newPassword" id="newPw" required placeholder="••••••••" minlength="8" maxlength="20" oninput="checkPwRules()" style="width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-weight:600; outline:none; background:var(--light); font-family:inherit; color:var(--dark);" />
+                        </div>
+                        <div style="background:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:12px 14px; font-size:12px;">
+                            <div id="pr-len" style="color:var(--gray); margin:3px 0; font-weight:600;"><i class="fa-solid fa-circle" style="font-size:9px;"></i> 8 to 20 characters</div>
+                            <div id="pr-up" style="color:var(--gray); margin:3px 0; font-weight:600;"><i class="fa-solid fa-circle" style="font-size:9px;"></i> One uppercase letter</div>
+                            <div id="pr-num" style="color:var(--gray); margin:3px 0; font-weight:600;"><i class="fa-solid fa-circle" style="font-size:9px;"></i> One number</div>
+                            <div id="pr-sp" style="color:var(--gray); margin:3px 0; font-weight:600;"><i class="fa-solid fa-circle" style="font-size:9px;"></i> One special character</div>
+                        </div>
+                        <button type="submit" style="background:var(--primary); color:white; border:none; padding:12px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;"><i class="fa-solid fa-check"></i> Update Password</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="footer-nav">
+                <a href="/tenant/dashboard" class="back-link"><i class="fa-solid fa-arrow-left"></i> Return to Dashboard</a>
+                <span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Tenura Space</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkPwRules() {
+            var pw = document.getElementById('newPw').value;
+            setR('pr-len', pw.length >= 8 && pw.length <= 20);
+            setR('pr-up', /[A-Z]/.test(pw));
+            setR('pr-num', /[0-9]/.test(pw));
+            setR('pr-sp', /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pw));
+        }
+        function setR(id, v) {
+            var el = document.getElementById(id);
+            el.style.color = v ? '#059669' : '#dc2626';
+            el.querySelector('i').className = v ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark';
+        }
+        function validateNewPw() {
+            var pw = document.getElementById('newPw').value;
+            if (pw.length < 8 || pw.length > 20) { alert('Password must be 8-20 characters.'); return false; }
+            if (!/[A-Z]/.test(pw)) { alert('Must contain at least one uppercase letter.'); return false; }
+            if (!/[0-9]/.test(pw)) { alert('Must contain at least one number.'); return false; }
+            if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pw)) { alert('Must contain at least one special character.'); return false; }
+            return true;
+        }
+    </script>
+
+</body>
+</html>

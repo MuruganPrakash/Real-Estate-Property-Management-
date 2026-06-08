@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lease Agreement Portfolios - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8; --secondary: #1e3a8a;
+            --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0;
+            --text-main: #334155; --success: #10b981; --danger: #ef4444; --gray: #64748b;
+            --sidebar-width: 260px; --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; background: #f1f5f9; color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav-label { padding: 16px 20px 6px; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1px; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 14px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; margin: 2px 8px; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar-nav a.active { background: var(--primary); color: white; }
+        .sidebar-nav a i { font-size: 14px; width: 16px; text-align: center; }
+        .sidebar-divider { border: 0; border-top: 1px solid rgba(255,255,255,0.06); margin: 8px 14px; }
+        .sidebar-logout { margin: auto 8px 16px; }
+        .sidebar-logout a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #f87171; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; transition: all 0.2s; }
+        .sidebar-logout a:hover { background: rgba(239,68,68,0.1); }
+
+        /* MAIN */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* HEADER */
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--gray); }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; transition: all 0.2s; cursor: pointer; border: none; font-family: inherit; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* BODY */
+        .body-wrap { padding: 28px 32px; flex: 1; }
+
+        /* ALERTS */
+        .alert-success { background: #d1fae5; color: #065f46; padding: 13px 18px; border-radius: 10px; margin-bottom: 18px; font-weight: 600; font-size: 13px; border-left: 4px solid var(--success); display: flex; align-items: center; gap: 8px; }
+        .alert-danger { background: #fee2e2; color: #991b1b; padding: 13px 18px; border-radius: 10px; margin-bottom: 18px; font-weight: 600; font-size: 13px; border-left: 4px solid var(--danger); }
+
+        /* CONTROLS STRIP */
+        .controls-strip { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 16px 22px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; box-shadow: var(--card-shadow); }
+        .filter-form { display: flex; align-items: center; gap: 10px; }
+        .filter-form label { font-size: 12px; font-weight: 700; color: var(--gray); }
+        .filter-select { padding: 9px 13px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--light); font-size: 13px; font-weight: 600; color: var(--dark); outline: none; min-width: 180px; cursor: pointer; font-family: inherit; transition: border-color 0.2s; }
+        .filter-select:focus { border-color: var(--primary); }
+        .filter-btn { background: var(--light); border: 1.5px solid var(--border); color: var(--dark); padding: 9px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .filter-btn:hover { background: var(--border); }
+
+        /* TABLE PANEL */
+        .table-panel { background: white; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--card-shadow); }
+        .enterprise-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+        .enterprise-table th { background: var(--light); color: var(--gray); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; padding: 12px 20px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+        .enterprise-table td { padding: 15px 20px; border-bottom: 1px solid var(--border); color: var(--dark); font-weight: 600; vertical-align: middle; }
+        .enterprise-table tr:last-child td { border-bottom: none; }
+        .enterprise-table tbody tr:hover td { background: #f8fafc; }
+        .empty-row td { text-align: center; color: var(--gray); padding: 40px 0 !important; }
+
+        .lease-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; }
+        .lease-badge.active { background: #d1fae5; color: #065f46; }
+        .lease-badge.terminated { background: #fee2e2; color: #991b1b; }
+        .lease-badge.pending { background: #fef3c7; color: #92400e; }
+        .view-link { text-decoration: none; color: var(--primary); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; transition: color 0.2s; }
+        .view-link:hover { color: var(--secondary); }
+
+        @media (max-width: 768px) { .body-wrap { padding: 16px; } .controls-strip { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-user-tie"></i></div>
+            <div>
+                <div class="brand-text">Agent Console</div>
+                <div class="brand-sub">Tenura Space</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/agent/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/agent/requests"><i class="fa-solid fa-inbox"></i> Tenant Requests</a>
+            <a href="/agent/tenants"><i class="fa-solid fa-users"></i> Tenants</a>
+            <a href="/agent/leases" class="active"><i class="fa-solid fa-file-signature"></i> Leases</a>
+            <a href="/agent/leases/new-agreement"><i class="fa-solid fa-plus-circle"></i> New Lease</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="page-title">Lease Registry</div>
+                <div class="page-sub">Agent Portal / Active Agreements</div>
+            </div>
+            <a th:href="@{/agent/leases/new-agreement}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Lease</a>
+        </header>
+
+        <div class="body-wrap">
+            <div th:if="${success}" class="alert-success"><i class="fa-solid fa-circle-check"></i> <span th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert-danger" th:text="${error}"></div>
+
+            <!-- CONTROLS -->
+            <div class="controls-strip">
+                <form method="GET" action="/agent/leases" class="filter-form">
+                    <label><i class="fa-solid fa-filter"></i> Filter by Status:</label>
+                    <select name="status" class="filter-select">
+                        <option value="">All Leases</option>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s}"
+                                th:text="${s}"
+                                th:selected="${param.status != null and param.status[0] == s.name()}">Status</option>
+                    </select>
+                    <button type="submit" class="filter-btn"><i class="fa-solid fa-magnifying-glass"></i> Apply</button>
+                </form>
+                <a th:href="@{/agent/leases/new-agreement}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create New Lease</a>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-panel">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th>Lease ID</th>
+                            <th>Tenant</th>
+                            <th>Unit</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="empty-row" th:if="${#lists.isEmpty(leases)}">
+                            <td colspan="5"><i class="fa-solid fa-folder-open" style="font-size:22px; display:block; margin-bottom:8px;"></i>No lease agreements found for the selected filter.</td>
+                        </tr>
+                        <tr th:each="l : ${leases}">
+                            <td th:text="'#' + ${l.leaseId}" style="color:var(--primary); font-weight:800;">#000</td>
+                            <td th:text="'Tenant #' + ${l.tenantId}" style="font-weight:700;">Tenant</td>
+                            <td th:text="'Unit #' + ${l.unitId}">Unit</td>
+                            <td>
+                                <span th:class="'lease-badge ' + ${#strings.toLowerCase(l.leaseStatus)}" th:text="${l.leaseStatus}">STATUS</span>
+                            </td>
+                            <td style="text-align:right;">
+                                <a th:href="@{/agent/leases/{id}(id=${l.leaseId})}" class="view-link"><i class="fa-solid fa-eye"></i> View</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

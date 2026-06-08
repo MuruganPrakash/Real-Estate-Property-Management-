@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lease Agreement Management Cockpit - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8;
+            --secondary: #1e3a8a;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #334155; --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray: #64748b;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            margin: 0; padding: 0; background-color: var(--light); color: var(--text-main); display: flex; min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 14px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; margin: 2px 8px; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar-nav a.active { background: var(--primary); color: white; }
+        .sidebar-nav a i { font-size: 14px; width: 16px; text-align: center; }
+
+        .main-content { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--text-muted); }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .agent-badge { background: #dbeafe; color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; font-family: inherit; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .full-page-wrapper {
+            margin-top: 75px;
+            min-height: calc(100vh - 75px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HERO CONTRACT RIBBON */
+        .hero-context-ribbon {
+            background: linear-gradient(135deg, var(--secondary), #1d4ed8);
+            color: white;
+            padding: 30px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hero-context-ribbon h2 { margin: 0; font-size: 28px; font-weight: 700; }
+        .hero-context-ribbon p { margin: 6px 0 0 0; opacity: 0.85; font-size: 14px; }
+
+        .badge { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .badge.active { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid var(--success); }
+        .badge.terminated { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid var(--danger); }
+
+        /* SPLIT SCREEN ACTIONS GRID */
+        .workspace-grid {
+            padding: 40px 4%;
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+        @media (max-width: 992px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+        .section-card {
+            background: white; border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); height: fit-content;
+        }
+        .section-card h3 { margin: 0 0 25px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--secondary); font-weight: 700; border-bottom: 2px solid var(--light); padding-bottom: 12px; }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .info-item { background-color: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
+        .info-item label { display: block; font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .info-item span { font-size: 15px; font-weight: 600; color: var(--dark); }
+
+        /* BUTTON CONTROLS */
+        .btn-submit-renew { display: block; text-align: center; text-decoration: none; background-color: var(--primary); color: white; border: none; padding: 14px 20px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .btn-submit-renew:hover { background-color: var(--secondary); }
+        
+        .btn-terminate { background-color: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; padding: 14px 20px; border-radius: 6px; font-size: 14px; font-weight: 700; width: 100%; cursor: pointer; transition: all 0.2s; }
+        .btn-terminate:hover { background-color: var(--danger); color: white; }
+
+        .alert-message { padding: 15px 4%; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--border); }
+        .alert-message msg-success { background-color: #d1fae5; color: #065f46; }
+        .alert-message msg-danger { background-color: #fee2e2; color: #991b1b; }
+
+        .administrative-control-dock {
+            background: white; border-top: 1px solid var(--border); padding: 20px 4%; display: flex; justify-content: space-between; align-items: center; position: sticky; bottom: 0; z-index: 900;
+        }
+        .back-nav-link { display: inline-flex; align-items: center; text-decoration: none; color: var(--gray); font-weight: 600; font-size: 14px; }
+        .back-nav-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🏢</div>
+            <div>
+                <div class="brand-text">Real ERP Admin</div>
+                <div class="brand-sub">Lease Management</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/agent/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/agent/requests"><i class="fas fa-paper-plane"></i> Tenant Requests</a>
+            <a href="/agent/tenants"><i class="fas fa-users"></i> Tenants</a>
+            <a href="/agent/leases"><i class="fas fa-file-contract"></i> Leases</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1 class="page-title">Lease Agreement Portfolio</h1>
+                <span class="agent-badge" th:class="${#strings.toLowerCase(lease.leaseStatus)}" th:text="${lease.leaseStatus}">STATUS</span>
+            </div>
+            <div class="topbar-right">
+                <a th:href="@{/agent/leases/{id}/renew(id=${lease.leaseId})}" class="btn" style="background-color: var(--primary); color: white;">
+                   <i class="fas fa-pencil-alt"></i> Extend / Renew Lease
+                </a>
+                <a th:href="@{/agent/leases/{id}/terminate(id=${lease.leaseId})}" class="btn btn-danger" style="display: none;" th:style="${lease.leaseStatus.name() == 'ACTIVE'} ? '' : 'display:none;'">
+                   <i class="fas fa-times-circle"></i> Terminate Lease
+                </a>
+            </div>
+        </div>
+
+        <section class="hero-context-ribbon">
+            <div>
+                <h2 th:text="'Lease Agreement Portfolio Contract #' + ${lease.leaseId}">Contract Portfolio #000</h2>
+                <p th:text="'Financial Value Rate Tracker: ₹' + ${lease.monthlyRent} + ' INR / Month'">Rent Parameters</p>
+            </div>
+            <span th:class="'badge ' + ${#strings.toLowerCase(lease.leaseStatus)}" th:text="${lease.leaseStatus}">STATUS</span>
+        </section>
+
+        <div th:if="${success}" class="alert-message msg-success" th:text="${success}">Success message feedback</div>
+        <div th:if="${error}" class="alert-message msg-danger" th:text="${error}">Error message feedback</div>
+
+        <div class="workspace-grid">
+            
+            <div style="display: flex; flex-direction: column; gap: 30px;">
+                
+                <div class="section-card">
+                    <h3>| Lease Financial & Timeline Parameters</h3>
+                    <div class="info-grid">
+                        <div class="info-item"><label>Lease Identifier ID</label><span th:text="'#' + ${lease.leaseId}">#0</span></div>
+                        <div class="info-item"><label>Monthly Rent Value</label><span th:text="'₹' + ${lease.monthlyRent}" style="color: var(--primary);">Rent</span></div>
+                        <div class="info-item"><label>Security Deposit Paid</label><span th:text="${lease.securityDeposit != null ? '₹' + lease.securityDeposit : '₹0.00'}">Deposit</span></div>
+                        <div class="info-item"><label>Commencement Date</label><span th:text="${lease.startDate}">Start</span></div>
+                        <div class="info-item"><label>Contract Expiration Date</label><span th:text="${lease.endDate}" style="color: #b45309;">End</span></div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h3>|| Associated Occupant (Tenant) Profile Context</h3>
+                    <div class="info-grid">
+                        <div class="info-item"><label>Tenant Database Key</label><span th:text="'Occupant ID #' + ${lease.tenantId}">#0</span></div>
+                        <div class="info-item"><label>Occupant Legal Full Name</label><span th:text="${tenant != null ? tenant.firstName + ' ' + tenant.lastName : 'N/A'}">Tenant Name</span></div>
+                        <div class="info-item"><label>Active Email Workspace</label><span th:text="${tenant != null ? tenant.email : 'N/A'}">Email</span></div>
+                        <div class="info-item"><label>Phone Reference Vector</label><span th:text="${tenant != null ? tenant.phone : 'N/A'}">Phone</span></div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h3>||| Structural Space Configuration Asset Metrics</h3>
+                    <div class="info-grid">
+                        <div class="info-item"><label>Unit Designation Number</label><span th:text="${unit != null ? unit.unitNumber : 'N/A'}">Unit</span></div>
+                        <div class="info-item"><label>Square Feet Area Mix</label><span th:text="${unit != null ? unit.squareFeet + ' sq ft' : 'N/A'}">SqFt</span></div>
+                        <div class="info-item"><label>Complex Structural Property Asset Name</label><span th:text="${property != null ? property.name : 'N/A'}">Property Name</span></div>
+                        <div class="info-item" style="grid-column: span 2;"><label>Physical Street Address Location Coordinates</label><span th:text="${property != null ? property.address + ', ' + property.city : 'N/A'}">Address</span></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 30px;">
+                
+                <div class="section-card">
+                    <h3>🔄 Agreement Management Controls</h3>
+                    <p style="font-size: 13px; color: var(--gray); margin-top: 0; margin-bottom: 20px; line-height: 1.5;">
+                        Modify lease milestones, adjust monthly financial values, or restore a terminated contract back to active tracking status by opening our secure extension wizard form tool.
+                    </p>
+                    
+                    <a th:href="@{/agent/leases/{id}/renew(id=${lease.leaseId})}" class="btn-submit-renew">
+                       ✏️ Open Extension / Renewal Editor
+                    </a>
+
+                    <div style="margin-top: 15px;" th:if="${lease.leaseStatus.name() == 'ACTIVE'}">
+                        <form th:action="@{/agent/leases/{id}/terminate(id=${lease.leaseId})}" method="POST" onsubmit="return confirm('CRITICAL PROMPT: Are you completely certain you want to terminate this contract arrangement permanently?');">
+                            <button type="submit" class="btn-terminate">Break Agreement (Terminate Lease) 🛑</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="administrative-control-dock">
+            <a href="/agent/leases" class="back-nav-link">⬅ Return to General Lease Agreement Registry Hub</a>
+            <span style="font-size: 12px; font-weight: 700; color: var(--gray); text-transform: uppercase;">Real ERP Management Framework</span>
+        </footer>
+
+    </div>
+
+</body>
+</html>

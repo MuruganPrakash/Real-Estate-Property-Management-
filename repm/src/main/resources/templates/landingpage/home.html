@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${companyName != null ? companyName + ' | Enterprise Lease Hub' : 'Tenura Space | Premium Lease Dashboard'}">Lease Management Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #0f172a;
+            --accent: #3b82f6;
+            --dark: #090d16;
+            --sidebar-bg: #111827;
+            --light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --footer-bg: #030712;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            margin: 0; padding: 0; 
+            color: var(--secondary); 
+            background-color: #f4f7fa;
+            display: flex; min-height: 100vh; flex-direction: column;
+        }
+
+        .app-container { display: flex; flex: 1; margin-top: 75px; position: relative; }
+
+        /* --- NAVIGATION & PURE CSS SIDEBAR TOGGLE HACK --- */
+        #sidebar-checkbox { display: none; }
+        
+        header {
+            background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            padding: 0 32px; display: flex; justify-content: space-between; align-items: center;
+            position: fixed; top: 0; left: 0; right: 0; height: 75px; z-index: 1000; gap: 20px;
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+        .logo { font-size: 22px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; letter-spacing: -0.5px;}
+        
+        .menu-toggle {
+            background: none; border: none; cursor: pointer; padding: 8px;
+            border-radius: 8px; display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 36px; height: 36px;
+            transition: all 0.2s;
+        }
+        .menu-toggle:hover { background: var(--light); }
+        .menu-toggle span { display: block; width: 100%; height: 2.5px; background-color: var(--secondary); border-radius: 2px; }
+
+        .search-container { flex: 1; max-width: 450px; position: relative; }
+        .search-form-inline { display: flex; align-items: center; width: 100%; position: relative; }
+        .search-form-inline input {
+            flex: 1; width: 100%; padding: 10px 42px 10px 42px; border: 1px solid var(--border-color);
+            border-radius: 10px; background-color: var(--light); font-size: 14px; box-sizing: border-box;
+            transition: all 0.2s; font-family: inherit; outline: none;
+        }
+        .search-form-inline input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; z-index: 1; }
+        .search-submit-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--primary); border: none; color: white; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: background 0.2s; z-index: 1; }
+        .search-submit-btn:hover { background: var(--primary-hover); }
+
+        nav { display: flex; align-items: center; gap: 24px; flex-shrink: 0; }
+        nav a.nav-link { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 14px; transition: color 0.2s; }
+        nav a.nav-link:hover { color: var(--primary); }
+        
+        /* --- SIDEBAR CONFIGURATION --- */
+        aside {
+            width: 300px; background-color: var(--sidebar-bg); color: #cbd5e1; padding: 35px 24px;
+            display: flex; flex-direction: column; gap: 8px; position: fixed; top: 75px; bottom: 0;
+            left: 0; transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.15); box-sizing: border-box;
+        }
+        /* When Hidden Checkbox checked -> Slide Out Side menu panel */
+        #sidebar-checkbox:checked ~ .app-container aside { transform: translateX(0); }
+
+        aside a {
+            color: #9ca3af; text-decoration: none; padding: 14px 18px; border-radius: 8px;
+            font-weight: 500; display: flex; align-items: center; gap: 14px; transition: all 0.2s;
+        }
+        aside a:hover, aside a.active { background: rgba(255, 255, 255, 0.08); color: white; }
+        aside a.active { background: var(--primary); color: white; }
+
+        main { 
+            flex: 1; padding: 40px; box-sizing: border-box;
+            max-width: 1250px; margin: 0 auto; width: 100%;
+        }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: white; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; gap: 8px; font-size: 14px; }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-white { background: white; color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .btn-white:hover { background: var(--light); transform: translateY(-2px); }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(37, 99, 235, 0.75)), 
+                        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat; 
+            color: white; padding: 65px 50px; border-radius: 16px; margin-bottom: 40px; box-shadow: var(--card-shadow);
+        }
+        .hero h1 { font-size: 38px; margin: 0 0 14px 0; font-weight: 800; letter-spacing: -0.5px; }
+        .hero p { font-size: 17px; opacity: 0.95; margin: 0 0 28px 0; max-width: 700px; line-height: 1.6; font-weight: 400; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-bottom: 35px; }
+        .stat-card { background: white; padding: 22px 24px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--primary); }
+        .stat-card.green::before { background: var(--success); }
+        .stat-card.amber::before { background: var(--warning); }
+        .stat-card.blue::before { background: #3b82f6; }
+        .stat-card.purple::before { background: #8b5cf6; }
+        .stat-card.red::before { background: #ef4444; }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .stat-icon-box { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .stat-icon-box.blue-bg { background: #eff6ff; color: var(--primary); }
+        .stat-icon-box.green-bg { background: #d1fae5; color: var(--success); }
+        .stat-icon-box.amber-bg { background: #fef3c7; color: var(--warning); }
+        .stat-icon-box.purple-bg { background: #ede9fe; color: #8b5cf6; }
+        .stat-icon-box.red-bg { background: #fee2e2; color: #ef4444; }
+        .stat-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-live { background: #d1fae5; color: #065f46; }
+        .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.75px; margin-bottom: 4px; }
+        .stat-value { font-size: 30px; font-weight: 800; color: var(--secondary); letter-spacing: -0.5px; line-height: 1; margin-bottom: 6px; }
+        .stat-value.revenue { color: var(--success); }
+        .stat-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+        /* --- ?? PURE CSS GRAPH / ANCHOR BLOCKS MATRIX --- */
+        .analytics-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; margin-bottom: 45px; }
+        .chart-card { background: white; border: 1px solid var(--border-color); border-radius: 16px; padding: 28px; box-shadow: var(--card-shadow); }
+        .chart-card h3 { font-size: 18px; font-weight: 800; margin: 0 0 20px 0; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px;}
+        
+        /* CSS Pure Flex Histogram Line Bars */
+        .css-line-chart { display: flex; justify-content: space-between; align-items: flex-end; height: 220px; padding: 10px 10px 0 10px; border-bottom: 2px solid var(--border-color); border-left: 2px solid var(--border-color); position: relative; margin-bottom: 10px;}
+        .css-bar-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; position: relative; group: hover; }
+        .css-bar { width: 45%; background: linear-gradient(180deg, var(--primary), var(--accent)); border-radius: 4px 4px 0 0; min-height: 5px; transition: all 0.3s; position: relative; }
+        .css-bar:hover { background: var(--primary-hover); }
+        
+        /* Chart Tooltip popup on CSS Hover */
+        .css-bar .tooltip { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); background: var(--secondary); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; z-index: 10; }
+        .css-bar:hover .tooltip { opacity: 1; }
+        .chart-labels-row { display: flex; justify-content: space-between; padding-left: 2px; }
+        .chart-label-text { flex: 1; text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 600; padding-top: 6px; }
+
+        /* Pure CSS Pie/Doughnut Allocation Wheel */
+        .css-pie-box { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 240px; }
+        .donut-wheel { width: 180px; height: 180px; border-radius: 50%; position: relative; margin-bottom: 15px; animation: pieRotateIn 1.2s ease-out forwards; box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15); }
+        .donut-center-hole { position: absolute; top: 30px; left: 30px; width: 120px; height: 120px; background: white; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 800; font-size: 20px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
+        .donut-center-hole span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+        @keyframes pieRotateIn { from { transform: rotate(-90deg); opacity: 0; } to { transform: rotate(0deg); opacity: 1; } }
+
+        /* Real-time pulse indicator */
+        .live-pulse { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.5px; }
+        .live-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+
+        /* Bar chart animation */
+        .css-bar { animation: barGrow 1s ease-out forwards; transform-origin: bottom; }
+        @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+        /* Marquee / scrolling features */
+        .marquee-section { overflow: hidden; background: white; border: 1px solid var(--border-color); border-radius: 16px; padding: 30px 0; margin-bottom: 45px; box-shadow: var(--card-shadow); }
+        .marquee-title { text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 20px; padding: 0 20px; }
+        .marquee-track { display: flex; animation: marqueeScroll 25s linear infinite; width: max-content; }
+        .marquee-track:hover { animation-play-state: paused; }
+        .marquee-item { flex-shrink: 0; width: 300px; padding: 20px 24px; margin: 0 12px; background: var(--light); border-radius: 12px; border: 1px solid var(--border-color); }
+        .marquee-item h5 { margin: 0 0 8px 0; font-size: 15px; color: var(--secondary); display: flex; align-items: center; gap: 8px; }
+        .marquee-item p { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        
+        .pie-legend-row { display: flex; gap: 20px; justify-content: center; font-size: 13px; font-weight: 600; margin-top: 10px; }
+        .legend-indicator { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+        /* --- STRATEGIC GOALS SHOWCASE --- */
+        .goals-section {
+            background: white; border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 40px; margin-bottom: 45px; box-shadow: var(--card-shadow);
+            display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center;
+        }
+        .goals-image {
+            width: 100%; height: 320px; border-radius: 12px;
+            background: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80') center/cover no-repeat;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+        }
+        .goals-content h3 { font-size: 24px; margin: 0 0 16px 0; color: var(--secondary); font-weight: 700; }
+        .goals-content p { color: var(--text-muted); line-height: 1.6; font-size: 15px; margin-bottom: 20px; }
+        .goal-bullet { display: flex; gap: 12px; margin-bottom: 12px; font-size: 14px; align-items: flex-start; }
+        .goal-bullet i { color: var(--primary); margin-top: 3px; font-size: 16px; }
+
+        /* --- PORTFOLIO ASSET CARDS --- */
+        .dashboard-full-width { width: 100%; margin-bottom: 45px; }
+        .section-title { font-size: 24px; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; letter-spacing: -0.5px;}
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+
+        /* Property card */
+        .property-card { background: white; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .property-card:hover { transform: translateY(-6px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .property-image-wrapper { position: relative; overflow: hidden; height: 220px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; }
+        .property-banner-image { height: 220px; width: 100%; object-fit: cover; transition: transform 0.3s; display: block; }
+        .property-card:hover .property-banner-image { transform: scale(1.04); }
+        .property-no-image { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #e2e8f0, #cbd5e1); color: #94a3b8; font-size: 13px; font-weight: 600; gap: 8px; }
+        .property-no-image i { font-size: 36px; opacity: 0.5; }
+        .property-badge { position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 5px 12px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .property-details { padding: 22px 24px; }
+        .property-details h4 { margin: 0 0 6px 0; font-size: 19px; color: var(--secondary); font-weight: 700; }
+        .property-details p { margin: 0 0 16px 0; color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+        .property-meta-row { display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 16px; margin-bottom: 20px; font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+        /* Unit block under each property */
+        .units-block { border-top: 2px solid var(--border-color); margin-top: 4px; }
+        .units-block-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); padding: 14px 24px 10px; }
+        .unit-item { border-top: 1px solid var(--border-color); }
+
+        /* Unit image slideshow */
+        .slideshow-wrapper { position: relative; height: 200px; overflow: hidden; background: #e2e8f0; }
+        .slideshow-track { display: flex; height: 100%; transition: transform 0.4s ease; will-change: transform; }
+        .slideshow-track img { height: 200px; min-width: 100%; width: 100%; object-fit: cover; flex-shrink: 0; }
+        .unit-no-img { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f1f5f9, #e2e8f0); color: #94a3b8; font-size: 12px; font-weight: 600; gap: 6px; }
+        .unit-no-img i { font-size: 28px; opacity: 0.45; }
+        .slide-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.45); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; z-index: 5; transition: background 0.2s; }
+        .slide-btn:hover { background: rgba(0,0,0,0.75); }
+        .slide-btn.prev { left: 8px; }
+        .slide-btn.next { right: 8px; }
+        .slide-dots { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+        .slide-dot { width: 7px; height: 7px; background: rgba(255,255,255,0.5); border-radius: 50%; cursor: pointer; transition: background 0.2s; border: none; padding: 0; }
+        .slide-dot.active { background: white; }
+        .unit-status-badge { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-available { background: #d1fae5; color: #065f46; }
+        .badge-occupied  { background: #fee2e2; color: #991b1b; }
+        .unit-details-row { padding: 14px 24px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .unit-spec { font-size: 12px; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .unit-rent { font-size: 15px; font-weight: 800; color: var(--primary); }
+
+        /* --- ENTERPRISE MILESTONES --- */
+        .achievements-section { margin-bottom: 45px; }
+        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .achievement-card {
+            background: linear-gradient(180deg, #ffffff, #f8fafc); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 30px 24px; text-align: center; box-shadow: var(--card-shadow);
+        }
+        .achievement-icon { width: 60px; height: 60px; background: rgba(37, 99, 235, 0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 22px; }
+        .achievement-card h5 { font-size: 22px; font-weight: 800; margin: 0 0 6px 0; color: var(--secondary); }
+        .achievement-card p { font-size: 14px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+        .features-section { background: white; border: 1px solid var(--border-color); padding: 45px; border-radius: 16px; margin-bottom: 40px; box-shadow: var(--card-shadow); }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 35px; }
+        .feature-item h5 { font-size: 17px; margin: 0 0 10px 0; color: var(--secondary); font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .feature-item p { margin: 0; font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+        .alert { background: #ecfdf5; border-left: 5px solid var(--success); color: #065f46; padding: 18px; border-radius: 10px; margin-bottom: 30px; font-weight: 600; font-size: 14px; box-shadow: var(--card-shadow); }
+
+        footer { background-color: var(--footer-bg); color: #ffffff; padding: 70px 40px 35px 40px; margin-top: auto; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 50px; }
+        .footer-brand { display: flex; flex-direction: column; gap: 20px; }
+        .footer-brand p { color: #94a3b8; font-size: 14px; margin: 0; line-height: 1.6; }
+        .footer-socials { display: flex; gap: 16px; }
+        .footer-socials a { color: #64748b; font-size: 20px; transition: color 0.2s, transform 0.2s; }
+        .footer-socials a:hover { color: white; transform: translateY(-2px); }
+        .footer-column h4 { font-size: 13px; margin: 0 0 20px 0; text-transform: uppercase; color: white; letter-spacing: 1px; font-weight: 700; }
+        .footer-column ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+        .footer-column ul a { color: #94a3b8; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+        .footer-column ul a:hover { color: white; padding-left: 2px; }
+        .footer-bottom { max-width: 1200px; margin: 50px auto 0 auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; font-size: 13px; color: #64748b; }
+
+        @media(max-width: 992px) {
+            .analytics-grid, .goals-section { grid-template-columns: 1fr; gap: 30px; }
+            .goals-image { height: 250px; }
+        }
+        @media(max-width: 768px) {
+            nav a.nav-link, .search-container { display: none; }
+            .footer-container { grid-template-columns: 1fr; gap: 35px; }
+            main { padding: 20px; }
+            .hero { padding: 40px 24px; }
+            .hero h1 { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <div class="logo"><i class="fa-solid fa-building-shield"></i> <span th:text="${companyName != null ? companyName : 'Tenura Space'}">Tenura Space</span></div>
+    </div>
+
+    <div class="search-container">
+        <form action="/search" method="GET" class="search-form-inline">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" name="q"
+                   placeholder="Search properties, city, state, ZIP..."
+                   autocomplete="off" />
+            <button type="submit" class="search-submit-btn" title="Search">
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+
+    <nav>
+        <a th:href="@{/properties}" class="nav-link">Properties</a>
+        <a th:href="@{/units}" class="nav-link">Units</a>
+        <a href="#workflow-section" class="nav-link">Workflows</a>
+        <a th:href="@{/login}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;"></i> Sign In</a>
+    </nav>
+</header>
+
+<div class="app-container">
+    <main>
+        <div th:if="${message}" class="alert" th:text="${message}"></div>
+
+        <section class="hero">
+            <h1 th:text="'Welcome to ' + ${companyName != null ? companyName : 'Tenura Space'}">Welcome to Tenura Space</h1>
+            <p>Centralized corporate platform for managing real-time enterprise tenancy pipelines, automated payment scheduling metrics, escrow billing, and contract executions.</p>
+            <a th:href="@{/request}" class="btn btn-white"><i class="fa-solid fa-user-plus"></i> Request System Access Credentials</a>
+        </section>
+
+        <section class="stats-grid">
+            <!-- Total Revenue -->
+            <div class="stat-card green">
+                <div class="stat-top">
+                    <div class="stat-icon-box green-bg"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <span class="stat-badge badge-live">Live</span>
+                </div>
+                <div class="stat-label">Total Revenue Collected</div>
+                <div class="stat-value revenue" th:text="${totalLeaseRevenue != null ? '₹' + #numbers.formatDecimal(totalLeaseRevenue, 1, 'COMMA', 2, 'POINT') : '₹0.00'}">₹0.00</div>
+                <div class="stat-meta"><i class="fa-solid fa-circle-up" style="color:var(--success)"></i> Paid invoices via Razorpay</div>
+            </div>
+
+            <!-- Active Leases -->
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon-box blue-bg"><i class="fa-solid fa-file-signature"></i></div>
+                    <span class="stat-badge badge-live">Live</span>
+                </div>
+                <div class="stat-label">Active Lease Agreements</div>
+                <div class="stat-value" th:text="${activeLeasedApartments != null ? activeLeasedApartments : 0}">0</div>
+                <div class="stat-meta"><i class="fa-solid fa-file-contract"></i>
+                    <span th:text="${totalLeases != null ? totalLeases + ' total leases' : '0 total leases'}">0 total leases</span>
+                </div>
+            </div>
+
+            <!-- Units Available -->
+            <div class="stat-card amber">
+                <div class="stat-top">
+                    <div class="stat-icon-box amber-bg"><i class="fa-solid fa-door-open"></i></div>
+                </div>
+                <div class="stat-label">Available Units</div>
+                <div class="stat-value" th:text="${totalUnitsAvailable != null ? totalUnitsAvailable : 0}">0</div>
+                <div class="stat-meta"><i class="fa-solid fa-building"></i>
+                    <span th:text="${totalUnits != null ? totalUnits + ' total units across ' + totalProperties + ' properties' : '0 units'}">0 units</span>
+                </div>
+            </div>
+
+            <!-- Tenants -->
+            <div class="stat-card purple">
+                <div class="stat-top">
+                    <div class="stat-icon-box purple-bg"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="stat-label">Registered Tenants</div>
+                <div class="stat-value" th:text="${totalTenants != null ? totalTenants : 0}">0</div>
+                <div class="stat-meta"><i class="fa-solid fa-user-check"></i> Active occupant profiles</div>
+            </div>
+
+            <!-- Properties -->
+            <div class="stat-card blue">
+                <div class="stat-top">
+                    <div class="stat-icon-box blue-bg"><i class="fa-solid fa-city"></i></div>
+                </div>
+                <div class="stat-label">Managed Properties</div>
+                <div class="stat-value" th:text="${totalProperties != null ? totalProperties : 0}">0</div>
+                <div class="stat-meta"><i class="fa-solid fa-map-pin"></i> Portfolio complexes</div>
+            </div>
+
+            
+        </section>
+
+        <section class="analytics-grid">
+            
+            <div class="chart-card">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--primary)"></i> Enterprise Revenue Performance Mappings <span class="live-pulse"><span class="live-dot"></span>Live</span></h3>
+                
+                <div class="css-line-chart">
+                    <th:block th:each="entry : ${monthlyRevenue}">
+                        <div class="css-bar-wrapper">
+                            <div class="css-bar" 
+                                 th:style="'height: ' + ${maxMonthlyRevenue.compareTo(T(java.math.BigDecimal).ZERO) != 0 ? (entry.value.multiply(new java.math.BigDecimal(100)).divide(maxMonthlyRevenue, 0, T(java.math.RoundingMode).HALF_UP)) : 0} + '%;'">
+                                <span class="tooltip" th:text="${T(java.time.Month).of(entry.key).name().substring(0,3) + ': ₹' + #numbers.formatDecimal(entry.value, 1, 'COMMA', 0, 'POINT')}">Month: ₹0</span>
+                            </div>
+                        </div>
+                    </th:block>
+                </div>
+                <div class="chart-labels-row">
+                    <span class="chart-label-text">Jan</span><span class="chart-label-text">Feb</span><span class="chart-label-text">Mar</span>
+                    <span class="chart-label-text">Apr</span><span class="chart-label-text">May</span><span class="chart-label-text">Jun</span>
+                    <span class="chart-label-text">Jul</span><span class="chart-label-text">Aug</span><span class="chart-label-text">Sep</span>
+                    <span class="chart-label-text">Oct</span><span class="chart-label-text">Nov</span><span class="chart-label-text">Dec</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3><i class="fa-solid fa-chart-pie" style="color: var(--accent)"></i> Unit Portfolio Allocation <span class="live-pulse"><span class="live-dot"></span>Real-Time</span></h3>
+                
+                <div class="css-pie-box">
+                    <div class="donut-wheel" 
+                         th:with="occupied=${occupiedUnits != null ? occupiedUnits : 0}, 
+                                  available=${totalUnitsAvailable != null ? totalUnitsAvailable : 0}, 
+                                  total=${occupied + available}, 
+                                  angle=${total > 0 ? (occupied * 360 / total) : 0}"
+                         th:style="'background: conic-gradient(var(--primary) 0deg ' + ${angle} + 'deg, #cbd5e1 ' + ${angle} + 'deg 360deg);'">
+                        
+                        <div class="donut-center-hole">
+                            <th:block th:text="${totalUnits != null ? totalUnits : 0}">0</th:block>
+                            <span>Total Units</span>
+                        </div>
+                    </div>
+
+                    <div class="pie-legend-row">
+                        <div><span class="legend-indicator" style="background: var(--primary);"></span>Occupied (<th:block th:text="${occupiedUnits != null ? occupiedUnits : 0}">0</th:block>)</div>
+                        <div><span class="legend-indicator" style="background: #cbd5e1;"></span>Available (<th:block th:text="${totalUnitsAvailable != null ? totalUnitsAvailable : 0}">0</th:block>)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scrolling Key Features Marquee -->
+        <section class="marquee-section">
+            <div class="marquee-title"><i class="fa-solid fa-star" style="color: var(--warning);"></i> Our Key Features</div>
+            <div class="marquee-track">
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-bolt" style="color: var(--primary);"></i> Automated Lease Management</h5>
+                    <p>Create, renew, and terminate leases with smart automation and zero paperwork delays.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-indian-rupee-sign" style="color: var(--success);"></i> Real-Time Revenue Tracking</h5>
+                    <p>Monitor rent collections, pending dues, and revenue analytics with live dashboard updates.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-building" style="color: var(--accent);"></i> Multi-Property Portfolio</h5>
+                    <p>Manage unlimited properties and units from a single centralized control panel.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-user-shield" style="color: #8b5cf6;"></i> Tenant Verification System</h5>
+                    <p>Built-in tenant screening, document verification, and background check workflows.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-bell" style="color: var(--warning);"></i> Smart Notifications</h5>
+                    <p>Automated email alerts for lease expiry, payment reminders, and maintenance requests.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-chart-pie" style="color: #ef4444;"></i> Advanced Analytics</h5>
+                    <p>Occupancy rates, vacancy trends, and financial forecasting with interactive charts.</p>
+                </div>
+                <!-- Duplicate for seamless loop -->
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-bolt" style="color: var(--primary);"></i> Automated Lease Management</h5>
+                    <p>Create, renew, and terminate leases with smart automation and zero paperwork delays.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-indian-rupee-sign" style="color: var(--success);"></i> Real-Time Revenue Tracking</h5>
+                    <p>Monitor rent collections, pending dues, and revenue analytics with live dashboard updates.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-building" style="color: var(--accent);"></i> Multi-Property Portfolio</h5>
+                    <p>Manage unlimited properties and units from a single centralized control panel.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-user-shield" style="color: #8b5cf6;"></i> Tenant Verification System</h5>
+                    <p>Built-in tenant screening, document verification, and background check workflows.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-bell" style="color: var(--warning);"></i> Smart Notifications</h5>
+                    <p>Automated email alerts for lease expiry, payment reminders, and maintenance requests.</p>
+                </div>
+                <div class="marquee-item">
+                    <h5><i class="fa-solid fa-chart-pie" style="color: #ef4444;"></i> Advanced Analytics</h5>
+                    <p>Occupancy rates, vacancy trends, and financial forecasting with interactive charts.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="goals-section">
+            <div class="goals-image"></div>
+            <div class="goals-content">
+                <h3>Our Strategic Mission & Vision</h3>
+                <p>At Tenura Space, our core directive is to digitize and optimize long-form corporate leasing structures. We systematically bridge the data operational gaps between estate management entities and premium occupants through reliable transactional pipelines.</p>
+                <div class="goal-bullet">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span><strong>Seamless Scalability:</strong> Providing frameworks that allow real estate portfolios to expand fluidly across regional borders.</span>
+                </div>
+                <div class="goal-bullet">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span><strong>Absolute Integrity:</strong> Enforcing algorithmic transparency across ledger billing profiles, security deposit tracking and escrow executions.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-full-width" id="properties-section">
+            <div class="section-title">
+                <span>Leasing Portfolio Assets</span>
+                <a th:href="@{/properties}" style="font-size: 14px; color: var(--primary); text-decoration: none; font-weight:700;">View All Assets &rarr;</a>
+            </div>
+
+            <!-- Empty state when no properties exist -->
+            <div th:if="${#lists.isEmpty(properties)}" style="text-align:center; padding:60px 20px; background:white; border-radius:16px; border:1px solid var(--border-color); color:var(--text-muted);">
+                <i class="fa-solid fa-building" style="font-size:48px; opacity:0.25; display:block; margin-bottom:16px;"></i>
+                <p style="font-size:16px; font-weight:600; margin:0;">No properties registered yet.</p>
+            </div>
+
+            <div class="cards-grid" th:unless="${#lists.isEmpty(properties)}">
+                <div class="property-card" th:each="p, iter : ${properties}" th:if="${iter.index < 3}">
+
+                    <!-- -- Property image from DB (imagePath) -- -->
+                    <div class="property-image-wrapper">
+                        <th:block th:if="${p.imagePath != null and !#strings.isEmpty(p.imagePath)}">
+                            <img th:src="${p.imagePath}" class="property-banner-image" alt="Property Image">
+                        </th:block>
+                        <th:block th:unless="${p.imagePath != null and !#strings.isEmpty(p.imagePath)}">
+                            <div class="property-no-image">
+                                <i class="fa-solid fa-image"></i>
+                                <span>No image uploaded</span>
+                            </div>
+                        </th:block>
+                        <span class="property-badge">Active Estate</span>
+                    </div>
+
+                    <!-- -- Property details -- -->
+                    <div class="property-details">
+                        <h4 th:text="${p.name}">Property Name</h4>
+                        <p><i class="fa-solid fa-location-dot"></i>
+                            <span th:text="${p.address + ', ' + p.city + ', ' + p.state}">Address</span>
+                        </p>
+                        <div class="property-meta-row">
+                            <span><i class="fa-solid fa-file-invoice-dollar"></i> Escrow Ready</span>
+                            <span><i class="fa-solid fa-shield-halved"></i> Secured</span>
+                        </div>
+                        <a th:href="@{/units(propertyId=${p.propertyId})}" class="btn btn-outline"
+                           style="width:100%; box-sizing:border-box; font-size:13px; padding:10px;">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i> View All Units
+                        </a>
+                    </div>
+
+
+
+                </div>
+            </div>
+        </section>
+
+        <section class="achievements-section">
+            <div class="section-title">
+                <span>Platform Live Statistics</span>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card">
+                    <div class="achievement-icon"><i class="fa-solid fa-building-circle-check"></i></div>
+                    <h5 th:text="${totalUnits != null ? totalUnits + ' Units' : '0 Units'}">0 Units</h5>
+                    <p>Residential and commercial units actively managed across all registered property complexes.</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                    <h5 th:text="${totalLeaseRevenue != null ? '₹' + #numbers.formatDecimal(totalLeaseRevenue, 1, 'COMMA', 2, 'POINT') + ' Collected' : '₹0.00 Collected'}">₹0.00 Collected</h5>
+                    <p>Total payments processed through the billing engine with zero compliance anomalies.</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon"><i class="fa-solid fa-file-signature"></i></div>
+                    <h5 th:text="${activeLeasedApartments != null ? activeLeasedApartments + ' Active Leases' : '0 Active Leases'}">0 Active Leases</h5>
+                    <p>Currently active lease agreements in force with verified tenants across the portfolio.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section" id="workflow-section">
+            <h2 class="section-title" style="margin-top:0;">Centralized Contract Automation Framework</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <h5><i class="fa-solid fa-bolt"></i> Real-Time Processing System</h5>
+                    <p>Access requests are instantly passed along to dedicated asset verification managers for prompt authorization workflow triggers.</p>
+                </div>
+                <div class="feature-item">
+                    <h5><i class="fa-solid fa-shield-halved"></i> Automated Escrow Encryption</h5>
+                    <p>Tenant credentials, accounting deposits, and digital ledger records remain locked inside high-security compliance structures.</p>
+                </div>
+                <div class="feature-item">
+                    <h5><i class="fa-solid fa-file-signature"></i> Native Digital Lease Auditing</h5>
+                    <p>Draft, evaluate, extend, or sever legally binding digital lease matrices directly inside unified dashboard screens.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer>
+    <div class="footer-container">
+        <div class="footer-brand">
+            <div style="font-size: 22px; font-weight: 800;"><i class="fa-solid fa-building-shield"></i> <span th:text="${companyName != null ? companyName : 'Tenura Space'}">Tenura Space</span></div>
+            <p>Centralized operational portal engine for automated commercial enterprise tenancy tracking and real-time ledger accounting controls.</p>
+            <div class="footer-socials">
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-aws"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h4>Management Mappings</h4>
+            <ul>
+                <li><a th:href="@{/properties}">Portfolio Registry</a></li>
+                <li><a th:href="@{/units}">Lease Inventories</a></li>
+                <li><a th:href="@{/leases}">Contract Agreements</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h4>System Portal Links</h4>
+            <ul>
+                <li><a th:href="@{/login}">Portal Member Sign-In</a></li>
+                <li><a th:href="@{/request}">Request Token Access</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h4>Security Mappings</h4>
+            <ul>
+                <li><a href="#">Compliance Terms</a></li>
+                <li><a href="#">System Encryption Details</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Tenura Space Ecosystem. All Rights Reserved.</p>
+        <p>System Console Node: Active v5.0.1-LTS</p>
+    </div>
+</footer>
+
+<script>
+    // Tracks current slide index per trackId
+    const _slidePos = {};
+
+    function _updateSlide(trackId, dotsId, pos) {
+        const track = document.getElementById(trackId);
+        const dotsEl = document.getElementById(dotsId);
+        if (!track) return;
+        const count = track.children.length;
+        if (count === 0) return;
+        pos = ((pos % count) + count) % count;
+        _slidePos[trackId] = pos;
+        track.style.transform = 'translateX(-' + (pos * 100) + '%)';
+        if (dotsEl) {
+            Array.from(dotsEl.children).forEach(function(d, i) {
+                d.classList.toggle('active', i === pos);
+            });
+        }
+    }
+
+    function unitSlide(trackId, dotsId, dir) {
+        _updateSlide(trackId, dotsId, (_slidePos[trackId] || 0) + dir);
+    }
+
+    function goToUnitSlide(trackId, dotsId, pos) {
+        _updateSlide(trackId, dotsId, pos);
+    }
+</script>
+
+</body>
+</html>

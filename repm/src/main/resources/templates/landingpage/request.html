@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request System Credentials | Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--primary:#2563eb;--primary-hover:#1d4ed8;--secondary:#0f172a;--sidebar-bg:#111827;--light:#f8fafc;--border-color:#e2e8f0;--text-muted:#64748b;--success:#10b981;--warning:#f59e0b;--footer-bg:#030712;--card-shadow:0 10px 25px -5px rgba(0,0,0,0.05),0 8px 10px -6px rgba(0,0,0,0.05);}
+        *{box-sizing:border-box;}
+        body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;color:var(--secondary);background:#f4f7fa;display:flex;min-height:100vh;flex-direction:column;}
+        .app-container{display:flex;flex:1;margin-top:75px;}
+        #sidebar-checkbox{display:none;}
+
+        header{background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 1px 4px rgba(0,0,0,0.05);padding:0 32px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;right:0;height:75px;z-index:1000;gap:20px;}
+        .header-left{display:flex;align-items:center;gap:16px;flex-shrink:0;}
+        .logo{font-size:22px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:8px;letter-spacing:-0.5px;text-decoration:none;}
+        .menu-toggle{background:none;border:none;cursor:pointer;padding:8px;border-radius:8px;display:flex;flex-direction:column;justify-content:center;gap:5px;width:36px;height:36px;transition:all 0.2s;}
+        .menu-toggle:hover{background:var(--light);}
+        .menu-toggle span{display:block;width:100%;height:2.5px;background:var(--secondary);border-radius:2px;}
+        .search-container{flex:1;max-width:450px;}
+        .search-form-inline{display:flex;align-items:center;width:100%;position:relative;}
+        .search-form-inline input{flex:1;padding:10px 42px;border:1px solid var(--border-color);border-radius:10px;background:var(--light);font-size:14px;font-family:inherit;outline:none;transition:all 0.2s;}
+        .search-form-inline input:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 4px rgba(37,99,235,0.1);}
+        .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;pointer-events:none;}
+        .search-submit-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);border:none;color:white;width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:background 0.2s;}
+        .search-submit-btn:hover{background:var(--primary-hover);}
+        nav{display:flex;align-items:center;gap:24px;flex-shrink:0;}
+        nav a.nav-link{color:var(--text-muted);text-decoration:none;font-weight:600;font-size:14px;transition:color 0.2s;}
+        nav a.nav-link:hover,nav a.nav-link.active{color:var(--primary);}
+        .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:white;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;gap:8px;font-size:14px;}
+        .btn:hover{background:var(--primary-hover);transform:translateY(-1px);}
+        .btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary);}
+        .btn-outline:hover{background:var(--primary);color:white;transform:none;}
+
+        aside{width:300px;background:var(--sidebar-bg);color:#cbd5e1;padding:35px 24px;display:flex;flex-direction:column;gap:8px;position:fixed;top:75px;bottom:0;left:0;transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);z-index:999;box-shadow:10px 0 30px rgba(0,0,0,0.15);}
+        #sidebar-checkbox:checked ~ .app-container aside{transform:translateX(0);}
+        aside a{color:#9ca3af;text-decoration:none;padding:14px 18px;border-radius:8px;font-weight:500;display:flex;align-items:center;gap:14px;transition:all 0.2s;}
+        aside a:hover,aside a.active{background:rgba(255,255,255,0.08);color:white;}
+        aside a.active{background:var(--primary);color:white;}
+
+        main{flex:1;overflow:auto;width:100%;}
+        .page-hero{background:linear-gradient(135deg,rgba(15,23,42,0.93),rgba(37,99,235,0.75)),url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;color:white;padding:55px 50px;}
+        .page-hero h1{font-size:34px;font-weight:800;margin:0 0 10px 0;letter-spacing:-0.5px;}
+        .page-hero p{font-size:16px;opacity:0.9;margin:0;max-width:600px;}
+        .page-content{max-width:1100px;margin:0 auto;padding:40px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start;}
+        @media(max-width:900px){.page-content{grid-template-columns:1fr;}}
+
+        /* Info cards side */
+        .info-side h3{font-size:22px;font-weight:800;margin:0 0 8px 0;}
+        .info-side p{color:var(--text-muted);font-size:15px;margin:0 0 28px 0;line-height:1.6;}
+        .benefit-cards{display:flex;flex-direction:column;gap:16px;}
+        .benefit-card{background:white;border:1px solid var(--border-color);border-radius:12px;padding:20px;box-shadow:var(--card-shadow);display:flex;align-items:flex-start;gap:14px;}
+        .benefit-icon{width:42px;height:42px;border-radius:10px;background:#eff6ff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+        .benefit-text h5{margin:0 0 4px 0;font-size:14px;font-weight:700;color:var(--secondary);}
+        .benefit-text p{margin:0;font-size:13px;color:var(--text-muted);line-height:1.5;}
+
+        /* Form card */
+        .form-card{background:white;border:1px solid var(--border-color);border-radius:16px;padding:36px;box-shadow:var(--card-shadow);}
+        .form-card-header{margin-bottom:28px;}
+        .form-card-header h3{font-size:22px;font-weight:800;margin:0 0 6px 0;color:var(--secondary);}
+        .form-card-header p{margin:0;font-size:14px;color:var(--text-muted);}
+        .form-group{margin-bottom:20px;}
+        .form-group label{display:block;margin-bottom:8px;font-weight:700;font-size:13px;color:var(--secondary);display:flex;align-items:center;gap:6px;}
+        .form-group label i{color:var(--primary);width:14px;}
+        .form-control{width:100%;padding:12px 16px;border:1px solid var(--border-color);border-radius:8px;font-size:15px;font-family:inherit;outline:none;transition:all 0.2s;background:var(--light);color:var(--secondary);}
+        .form-control:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 4px rgba(37,99,235,0.1);}
+        .btn-submit{width:100%;background:var(--primary);color:white;border:none;padding:14px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;}
+        .btn-submit:hover{background:var(--primary-hover);transform:translateY(-1px);}
+        .back-link{display:block;text-align:center;margin-top:18px;color:var(--text-muted);text-decoration:none;font-size:14px;font-weight:500;transition:color 0.2s;}
+        .back-link:hover{color:var(--primary);}
+        .divider-line{border:0;border-top:1px solid var(--border-color);margin:24px 0;}
+
+        footer{background:var(--footer-bg);color:white;padding:40px;border-top:1px solid rgba(255,255,255,0.05);}
+        .footer-bottom{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;font-size:13px;color:#64748b;}
+        @media(max-width:768px){nav a.nav-link,.search-container{display:none;}.page-hero{padding:40px 24px;}.page-content{padding:20px;}}
+    </style>
+</head>
+<body>
+<input type="checkbox" id="sidebar-checkbox">
+
+<header>
+    <div class="header-left">
+        <label for="sidebar-checkbox" class="menu-toggle"><span></span><span></span><span></span></label>
+        <a href="/" class="logo"><i class="fa-solid fa-building-shield"></i> <span th:text="${companyName != null ? companyName : 'Tenura Space'}">Tenura Space</span></a>
+    </div>
+    <div class="search-container">
+        <form action="/search" method="GET" class="search-form-inline">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" name="q" placeholder="Search properties, city, state, ZIP..." autocomplete="off"/>
+            <button type="submit" class="search-submit-btn"><i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+    </div>
+    <nav>
+        <a th:href="@{/properties}" class="nav-link">Properties</a>
+        <a th:href="@{/units}" class="nav-link">Units</a>
+        <a href="/#workflow-section" class="nav-link">Workflows</a>
+        <a th:href="@{/request}" class="btn active" style="padding:10px 16px;font-size:13px;"><i class="fa-solid fa-paper-plane"></i> Quick Request</a>
+        <a th:href="@{/login}" class="btn btn-outline" style="padding:8px 14px;font-size:13px;"><i class="fa-solid fa-key"></i> Portal Login</a>
+    </nav>
+</header>
+
+<div class="app-container">
+    <aside>
+        <div style="font-weight:bold;font-size:11px;color:var(--text-muted);margin-bottom:20px;padding-left:18px;letter-spacing:1px;">LEASING OPERATIONAL CONSOLE</div>
+        <a th:href="@{/}"><i class="fa-solid fa-chart-line"></i> Live Dashboard</a>
+        <a th:href="@{/properties}"><i class="fa-solid fa-city"></i> Portfolio Registry</a>
+        <a th:href="@{/units}"><i class="fa-solid fa-door-open"></i> Lease Unit Inventory</a>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,0.06);margin:20px 0;">
+        <a th:href="@{/request}" class="active"><i class="fa-solid fa-id-card"></i> Register Access Profile</a>
+    </aside>
+
+    <main>
+        <div class="page-hero">
+            <h1><i class="fa-solid fa-paper-plane"></i> Request Portal Access</h1>
+            <p>Submit your personal details to receive your automated login credentials and get started with our enterprise lease management system.</p>
+        </div>
+
+        <div class="page-content">
+            <!-- LEFT: BENEFIT INFO PANEL -->
+            <div class="info-side">
+                <h3>Why Register With Us?</h3>
+                <p>Gain instant access to our enterprise leasing platform and manage your tenancy profile seamlessly from day one.</p>
+                <div class="benefit-cards">
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="benefit-text">
+                            <h5>Instant Credential Delivery</h5>
+                            <p>Receive your secure login credentials within minutes of submission via automated pipeline.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="benefit-text">
+                            <h5>Encrypted Data Security</h5>
+                            <p>All personal data is encrypted and stored securely with zero compliance anomalies.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fa-solid fa-file-signature"></i></div>
+                        <div class="benefit-text">
+                            <h5>Digital Lease Management</h5>
+                            <p>View, sign, and manage lease agreements digitally through your personal tenant portal.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fa-solid fa-credit-card"></i></div>
+                        <div class="benefit-text">
+                            <h5>Automated Billing</h5>
+                            <p>Set up automatic rent payments, track invoices, and manage your billing history effortlessly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: FORM CARD -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <h3><i class="fa-solid fa-user-plus" style="color:var(--primary)"></i> Access Request Form</h3>
+                    <p>Fill in your details below. All fields are required.</p>
+                </div>
+                <hr class="divider-line" style="margin-top:0;">
+
+                <form th:action="@{/request}" th:object="${tenantRequest}" method="POST">
+                    <input type="hidden" th:field="*{propertyId}" />
+                    <input type="hidden" th:field="*{unitId}" />
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> First Name</label>
+                        <input type="text" th:field="*{firstName}" class="form-control" placeholder="John" required/>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> Last Name</label>
+                        <input type="text" th:field="*{lastName}" class="form-control" placeholder="Doe" required/>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="john.doe@example.com" required/>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> Phone Number (10 digits)</label>
+                        <input type="tel" th:field="*{phone}" class="form-control" placeholder="9876543210" pattern="[0-9]{10}" required/>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-rocket"></i> Submit System Request</button>
+                </form>
+                <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to main dashboard</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<footer>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Tenura Space Ecosystem. All Rights Reserved.</p>
+        <p>System Console Node: Active v5.0.1-LTS</p>
+    </div>
+</footer>
+</body>
+</html>

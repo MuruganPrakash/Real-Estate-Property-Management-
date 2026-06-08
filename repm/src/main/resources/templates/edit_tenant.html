@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Tenant - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --primary-hover: #1d4ed8; --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0; --text-muted: #64748b; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --sidebar-width: 260px; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; background: #f1f5f9; min-height: 100vh; display: flex; }
+
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 14px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; margin: 2px 8px; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar-nav a.active { background: var(--primary); color: white; }
+        .sidebar-nav a i { font-size: 14px; width: 16px; text-align: center; }
+
+        .main-content { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--text-muted); }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .agent-badge { background: #dbeafe; color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .btn-sign-out { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; background: var(--danger); color: white; border: none; transition: all 0.2s; }
+        .btn-sign-out:hover { background: #b91c1c; }
+
+        .content-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 36px 40px; width: 100%; max-width: 460px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+        .card-icon { width: 44px; height: 44px; background: #fef3c7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--warning); }
+        .card-header h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--dark); }
+        .card-header p { margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; }
+        .input-wrapper { position: relative; }
+        .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 13px; pointer-events: none; }
+        .form-control { width: 100%; padding: 11px 13px 11px 38px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 500; outline: none; background: var(--light); font-family: inherit; transition: all 0.2s; color: var(--dark); }
+        .form-control:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+        select.form-control { cursor: pointer; height: 44px; }
+        .btn-submit { width: 100%; background: var(--primary); color: white; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+        .btn-submit:hover { background: #1d4ed8; transform: translateY(-1px); }
+        .back-link { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600; margin-top: 16px; justify-content: center; transition: color 0.2s; }
+        .back-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-user-tie"></i></div>
+            <div>
+                <div class="brand-text">Agent Console</div>
+                <div class="brand-sub">Tenura Space</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/agent/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/agent/requests"><i class="fa-solid fa-inbox"></i> Tenant Requests</a>
+            <a href="/agent/tenants" class="active"><i class="fa-solid fa-users"></i> Tenants</a>
+            <a href="/agent/leases"><i class="fa-solid fa-file-signature"></i> Leases</a>
+            <a href="/agent/leases/new-agreement"><i class="fa-solid fa-plus-circle"></i> New Lease</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div>
+                    <div class="page-title">Edit Tenant</div>
+                    <div class="page-sub">Tenant / Update</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="agent-badge"><i class="fa-solid fa-user-tie"></i> LEASE AGENT</span>
+                <a href="/logout" class="btn-sign-out"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-user-pen"></i></div>
+                    <div>
+                        <h2>Edit Tenant</h2>
+                        <p>Update tenant account status and details</p>
+                    </div>
+                </div>
+
+                <form action="/agent/update-tenant" method="post">
+                    <input type="hidden" name="id" th:value="${tenant != null ? tenant.tenantId : ''}">
+                    <div class="form-group">
+                        <label>Account Status</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-circle-dot input-icon"></i>
+                            <select name="active" class="form-control">
+                                <option value="true" th:selected="${tenant != null && tenant.status == 'ACTIVE'}">✅ Active</option>
+                                <option value="false" th:selected="${tenant != null && tenant.status == 'INACTIVE'}">⛔ Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Update Tenant</button>
+                </form>
+
+                <a href="/agent/tenants" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Tenants</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Search: ' + ${q} + ' - Tenura Space'">Search Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8; --dark: #0f172a;
+            --light: #f8fafc; --border: #e2e8f0; --text-muted: #64748b;
+            --success: #10b981; --warning: #f59e0b; --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; background: #f1f5f9; color: var(--dark); display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* HEADER */
+        header { background: white; border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 72px; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.04); gap: 20px; }
+        .logo { font-size: 20px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0; }
+        .search-bar-wrap { flex: 1; max-width: 520px; }
+        .search-form { display: flex; gap: 0; }
+        .search-input { flex: 1; padding: 10px 16px; border: 1.5px solid var(--border); border-right: none; border-radius: 10px 0 0 10px; font-size: 14px; font-family: inherit; outline: none; background: var(--light); transition: all 0.2s; }
+        .search-input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+        .search-btn { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 0 10px 10px 0; cursor: pointer; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; font-family: inherit; transition: background 0.2s; white-space: nowrap; }
+        .search-btn:hover { background: var(--primary-hover); }
+        .back-link { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600; padding: 7px 14px; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; flex-shrink: 0; }
+        .back-link:hover { background: var(--light); color: var(--dark); }
+
+        /* BODY */
+        .page-body { max-width: 1000px; width: 100%; margin: 0 auto; padding: 36px 24px; flex: 1; }
+
+        /* RESULTS SUMMARY BAR */
+        .results-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding: 14px 20px; background: white; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--card-shadow); }
+        .results-count { font-size: 14px; font-weight: 700; color: var(--dark); }
+        .results-count span { color: var(--primary); font-size: 18px; }
+        .results-query { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+        /* SECTION HEADING */
+        .section-head { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 28px 0 14px 0; display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+        /* PROPERTY RESULT CARD */
+        .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .result-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--card-shadow); margin-bottom: 0; transition: all 0.2s; text-decoration: none; color: inherit; }
+        .result-card:hover { box-shadow: 0 8px 24px rgba(37,99,235,0.1); transform: translateY(-4px); border-color: #bfdbfe; }
+        .result-card-img { width: 100%; height: 160px; object-fit: cover; flex-shrink: 0; }
+        .result-card-body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .result-card-type { font-size: 10px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .result-card-title { font-size: 17px; font-weight: 800; color: var(--dark); margin: 0; }
+        .result-card-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .result-card-action { margin: 0 20px 18px; background: var(--primary); color: white; padding: 10px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+
+        /* UNIT RESULT GRID */
+        .units-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .unit-row { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; box-shadow: var(--card-shadow); margin-bottom: 0; text-decoration: none; color: inherit; transition: all 0.2s; }
+        .unit-row:hover { border-color: #bfdbfe; box-shadow: 0 4px 16px rgba(37,99,235,0.1); transform: translateY(-3px); }
+        .unit-icon { width: 44px; height: 44px; background: #fef3c7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--warning); flex-shrink: 0; }
+        .unit-info { flex: 1; width: 100%; }
+        .unit-title { font-size: 15px; font-weight: 800; color: var(--dark); }
+        .unit-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .unit-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; }
+        .unit-badge.available { background: #d1fae5; color: #065f46; }
+        .unit-badge.occupied { background: #fee2e2; color: #991b1b; }
+        .unit-badge.maintenance { background: #fef3c7; color: #92400e; }
+        .unit-cta { background: #f8fafc; color: var(--primary); border: 1px solid var(--border); padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 60px 20px; background: white; border: 1px dashed var(--border); border-radius: 16px; }
+        .empty-state i { font-size: 40px; color: #cbd5e1; margin-bottom: 16px; display: block; }
+        .empty-state h3 { margin: 0 0 8px 0; font-size: 18px; color: var(--dark); }
+        .empty-state p { margin: 0 0 20px 0; font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+        .empty-suggestions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .suggestion-pill { text-decoration: none; background: var(--light); border: 1px solid var(--border); color: var(--dark); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .suggestion-pill:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        @media (max-width: 900px) { .results-grid, .units-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .result-card-img { display: none; } .search-bar-wrap { max-width: 100%; } header { padding: 0 16px; } .results-grid, .units-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo"><i class="fa-solid fa-building-shield"></i> Tenura Space</a>
+
+        <div class="search-bar-wrap">
+            <form action="/search" method="GET" class="search-form">
+                <input type="text" name="q" class="search-input"
+                       th:value="${q}"
+                       placeholder="Search properties, cities, units..."
+                       autocomplete="off" />
+                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            </form>
+        </div>
+
+        <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+    </header>
+
+    <div class="page-body">
+
+        <!-- RESULTS SUMMARY -->
+        <div class="results-bar" th:if="${q != null and !#strings.isEmpty(q)}">
+            <div class="results-count">
+                <span th:text="${totalResults}">0</span> result<th:block th:if="${totalResults != 1}">s</th:block> found
+            </div>
+            <div class="results-query">
+                Results for: &ldquo;<strong th:text="${q}">query</strong>&rdquo;
+            </div>
+        </div>
+
+        <!-- -- PROPERTIES SECTION ------------------- -->
+        <div th:if="${not #lists.isEmpty(matchedProperties)}">
+            <div class="section-head">
+                <i class="fa-solid fa-city"></i> Properties
+                (<th:block th:text="${#lists.size(matchedProperties)}">0</th:block>)
+            </div>
+
+            <div class="results-grid">
+            <a th:each="p, iter : ${matchedProperties}"
+               th:href="@{/units(propertyId=${p.propertyId})}"
+               class="result-card">
+                <img th:if="${p.imagePath != null and !#strings.isEmpty(p.imagePath)}"
+                     th:src="${p.imagePath}"
+                     class="result-card-img" alt="Property" />
+                <img th:unless="${p.imagePath != null and !#strings.isEmpty(p.imagePath)}"
+                     src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&h=200&q=80"
+                     class="result-card-img" alt="Property" />
+                <div class="result-card-body">
+                    <div class="result-card-type"><i class="fa-solid fa-city"></i> Property</div>
+                    <div class="result-card-title" th:text="${p.name}">Property Name</div>
+                    <div class="result-card-sub">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span th:text="${p.address + ', ' + p.city + ', ' + p.state + ' ' + p.zipCode}">Address</span>
+                    </div>
+                    <div class="result-card-sub" style="margin-top:4px;">
+                        <span th:text="${p.status}" style="font-weight:700; color:var(--success);">ACTIVE</span>
+                    </div>
+                </div>
+                <div class="result-card-action"><i class="fa-solid fa-door-open"></i> View Units</div>
+            </a>
+            </div>
+
+        <!-- -- UNITS SECTION ------------------------ -->
+        <div th:if="${not #lists.isEmpty(matchedUnits)}">
+            <div class="section-head">
+                <i class="fa-solid fa-door-open"></i> Units
+                (<th:block th:text="${#lists.size(matchedUnits)}">0</th:block>)
+            </div>
+
+            <div class="units-grid">
+            <a th:each="u : ${matchedUnits}"
+               th:href="@{/units(propertyId=${u.property != null ? u.property.propertyId : ''})}"
+               class="unit-row">
+                <div class="unit-icon"><i class="fa-solid fa-door-open"></i></div>
+                <div class="unit-info">
+                    <div class="unit-title" th:text="'Unit #' + ${u.unitNumber}">Unit</div>
+                    <div class="unit-sub">
+                        <span th:if="${u.property != null}">
+                            <i class="fa-solid fa-building"></i>
+                            <span th:text="${u.property.name}">Property</span>
+                        </span>
+                        <span><i class="fa-solid fa-ruler-combined"></i> <span th:text="${u.squareFeet + ' sq.ft.'}">sz</span></span>
+                        <span><i class="fa-solid fa-bed"></i> <span th:text="${u.bedrooms + ' bed'}">0 bed</span></span>
+                        <span><i class="fa-solid fa-indian-rupee-sign"></i> <span th:text="'₹' + ${u.monthlyRent} + '/mo'">₹0/mo</span></span>
+                    </div>
+                </div>
+                <span th:class="'unit-badge ' + ${#strings.toLowerCase(u.availabilityStatus.name())}"
+                      th:text="${u.availabilityStatus}">AVAILABLE</span>
+                <div class="unit-cta"><i class="fa-solid fa-eye"></i> View</div>
+            </a>
+            </div>
+        </div>
+
+        <!-- -- EMPTY STATE -------------------------- -->
+        <div class="empty-state" th:if="${totalResults == 0 and q != null and !#strings.isEmpty(q)}">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h3>No results for &ldquo;<span th:text="${q}">query</span>&rdquo;</h3>
+            <p>Try a different property name, city, state, or unit number.</p>
+            <div class="empty-suggestions">
+                <a href="/properties" class="suggestion-pill"><i class="fa-solid fa-city"></i> All Properties</a>
+                <a href="/units" class="suggestion-pill"><i class="fa-solid fa-door-open"></i> All Units</a>
+                <a href="/" class="suggestion-pill"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="/request" class="suggestion-pill"><i class="fa-solid fa-paper-plane"></i> Request Access</a>
+            </div>
+        </div>
+
+        <!-- -- NO QUERY YET ------------------------- -->
+        <div class="empty-state" th:if="${q == null or #strings.isEmpty(q)}">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h3>Search the Portfolio</h3>
+            <p>Type a property name, city, state, ZIP code, or unit number to find what you're looking for.</p>
+            <div class="empty-suggestions">
+                <a href="/properties" class="suggestion-pill"><i class="fa-solid fa-city"></i> All Properties</a>
+                <a href="/units" class="suggestion-pill"><i class="fa-solid fa-door-open"></i> All Units</a>
+                <a href="/request" class="suggestion-pill"><i class="fa-solid fa-paper-plane"></i> Request Access</a>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

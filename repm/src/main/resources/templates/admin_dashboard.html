@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Master System Control - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #1e1b4b;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; background: #f1f5f9; color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* SIDEBAR - removed */
+
+        /* MAIN */
+        .main-content { flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* HEADER */
+        header { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-breadcrumb { font-size: 11px; color: var(--text-muted); }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .admin-badge { background: #ede9fe; color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .btn-logout { background: var(--danger); color: white; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; transition: background 0.2s; display: flex; align-items: center; gap: 6px; }
+        .btn-logout:hover { background: #b91c1c; }
+
+        /* BODY */
+        .dashboard-body { padding: 28px 32px; flex: 1; }
+
+        /* ALERTS */
+        .notice { padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-weight: 600; font-size: 13px; border-left: 4px solid var(--success); background: #d1fae5; color: #065f46; }
+        .notice.err { background: #fee2e2; color: #991b1b; border-left-color: var(--danger); }
+
+        /* METRICS */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .metric-card { background: white; border: 1px solid var(--border); padding: 20px 22px; border-radius: 14px; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden; }
+        .metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--primary); }
+        .metric-card.finance::before { background: var(--success); }
+        .metric-card.maint::before { background: var(--warning); }
+        .metric-card.danger::before { background: var(--danger); }
+        .m-icon { width: 44px; height: 44px; background: #ede9fe; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--primary); flex-shrink: 0; }
+        .metric-card.finance .m-icon { background: #d1fae5; color: var(--success); }
+        .metric-card.maint .m-icon { background: #fef3c7; color: var(--warning); }
+        .metric-card.danger .m-icon { background: #fee2e2; color: var(--danger); }
+        .metric-card h4 { margin: 0 0 4px 0; font-size: 10px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.6px; font-weight: 700; }
+        .metric-card span.metric-value { font-size: 24px; font-weight: 800; color: var(--dark); display: block; line-height: 1; }
+        .metric-card label { font-size: 10px; color: var(--text-muted); font-weight: 600; display: block; margin-top: 4px; }
+
+        /* SPLIT LAYOUT */
+        .split-layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+
+        /* FORM CARD */
+        .form-panel { background: white; border: 1px solid var(--border); padding: 26px; border-radius: 16px; box-shadow: var(--card-shadow); }
+        .form-panel h3 { margin: 0 0 20px 0; font-size: 15px; font-weight: 800; color: var(--dark); display: flex; align-items: center; gap: 8px; }
+        .form-panel h3 i { color: var(--primary); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 6px; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control { width: 100%; padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 13px; outline: none; font-family: inherit; background: var(--light); transition: all 0.2s; color: var(--dark); }
+        .form-control:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        select.form-control { height: 42px; cursor: pointer; }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 6px; font-size: 13px; font-family: inherit; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 7px; }
+        .btn-submit:hover { background: var(--primary-hover); }
+
+        /* TABS */
+        .tab-panel { background: white; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--card-shadow); overflow: hidden; }
+        .tab-bar { display: flex; gap: 4px; background: var(--light); padding: 8px 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .tab-btn { background: none; border: none; padding: 8px 14px; font-size: 12px; font-weight: 700; color: var(--text-main); cursor: pointer; border-radius: 6px; transition: all 0.2s; font-family: inherit; }
+        .tab-btn.active, .tab-btn:hover { background: white; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+        .tab-content { display: none; padding: 20px 24px; }
+        .tab-content.active { display: block !important; }
+
+        /* TABLE */
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+        .data-table th { background: var(--light); padding: 10px 14px; font-size: 10px; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+        .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--dark); }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover td { background: #f8fafc; }
+        .empty-row td { text-align: center; color: var(--text-muted); padding: 36px 0; }
+        .role-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: 700; background: #ede9fe; color: var(--primary); }
+
+        @media (max-width: 992px) { .split-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .dashboard-body { padding: 16px; } .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: white; border-radius: 16px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative; animation: modalIn 0.2s ease; }
+        @keyframes modalIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-close { position: absolute; top: 14px; right: 14px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); transition: color 0.2s; }
+        .modal-close:hover { color: var(--danger); }
+        .btn-provision { background: var(--primary); color: white; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; transition: background 0.2s; display: flex; align-items: center; gap: 6px; border: none; cursor: pointer; }
+        .btn-provision:hover { background: var(--primary-hover); }
+    </style>
+</head>
+<body>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <header>
+            <div class="header-left">
+                <div>
+                    <div class="page-title">Master Control Console</div>
+                    <div class="page-breadcrumb">Admin / Overview</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-provision" onclick="document.getElementById('provisionModal').classList.add('active')"><i class="fa-solid fa-user-plus"></i> Provision Role</button>
+                <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> ADMIN</span>
+                <a href="/logout" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </header>
+
+        <div class="dashboard-body">
+
+            <div class="notice" th:if="${success != null}" th:text="${success}"></div>
+            <div class="notice err" th:if="${error != null}" th:text="${error}"></div>
+
+            <!-- METRICS -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="m-icon"><i class="fa-solid fa-city"></i></div>
+                    <div>
+                        <h4>Properties</h4>
+                        <span class="metric-value" th:text="${totalProperties != null ? totalProperties : 0}">0</span>
+                        <label>Registered Complexes</label>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="m-icon"><i class="fa-solid fa-door-open"></i></div>
+                    <div>
+                        <h4>Total Units</h4>
+                        <span class="metric-value" th:text="${totalUnits != null ? totalUnits : 0}">0</span>
+                        <label>Physical Inventory</label>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="m-icon"><i class="fa-solid fa-file-signature"></i></div>
+                    <div>
+                        <h4>Active Leases</h4>
+                        <span class="metric-value" th:text="${activeLeases != null ? activeLeases : 0}">0</span>
+                        <label th:text="(${terminatedLeases != null ? terminatedLeases : 0}) + ' Terminated'">0 Terminated</label>
+                    </div>
+                </div>
+                <div class="metric-card finance">
+                    <div class="m-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div>
+                        <h4>Gross Revenue</h4>
+                        <span class="metric-value" th:text="'₹' + ${totalRevenue != null ? totalRevenue : '0.00'}">₹0.00</span>
+                        <label>Processed payments</label>
+                    </div>
+                </div>
+                <div class="metric-card maint">
+                    <div class="m-icon"><i class="fa-solid fa-wrench"></i></div>
+                    <div>
+                        <h4>Maintenance</h4>
+                        <span class="metric-value" th:text="${totalComplaints != null ? totalComplaints : 0}">0</span>
+                        <label th:text="(${resolvedComplaints != null ? resolvedComplaints : 0}) + ' Resolved'">0 Resolved</label>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="m-icon"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                        <h4>Tenants</h4>
+                        <span class="metric-value" th:text="${totalTenants != null ? totalTenants : 0}">0</span>
+                        <label>Active Occupants</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPLIT LAYOUT -->
+            <div>
+
+                <!-- TABBED DATA PANEL -->
+                <div class="tab-panel">
+                    <nav class="tab-bar">
+                        <button class="tab-btn active" onclick="switchTab('properties', this)"><i class="fa-solid fa-city"></i> Properties</button>
+                        <button class="tab-btn" onclick="switchTab('units', this)"><i class="fa-solid fa-door-open"></i> Units</button>
+                        <button class="tab-btn" onclick="switchTab('leases', this)"><i class="fa-solid fa-file-signature"></i> Leases</button>
+                        <button class="tab-btn" onclick="switchTab('payments', this)"><i class="fa-solid fa-credit-card"></i> Payments</button>
+                        <button class="tab-btn" onclick="switchTab('tenants', this)"><i class="fa-solid fa-users"></i> Tenants</button>
+                        <button class="tab-btn" onclick="switchTab('technicians', this)"><i class="fa-solid fa-helmet-safety"></i> Technicians</button>
+                        <button class="tab-btn" onclick="switchTab('staff', this)"><i class="fa-solid fa-user-shield"></i> Staff</button>
+                    </nav>
+
+                    <div id="tab-properties" class="tab-content active">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Complex Name</th><th>Address</th></tr></thead>
+                            <tbody>
+                                <tr class="empty-row" th:if="${#lists.isEmpty(propertiesList)}"><td colspan="3">No properties configured yet.</td></tr>
+                                <tr th:each="p : ${propertiesList}">
+                                    <td th:text="${p.propertyId}"></td>
+                                    <td th:text="${p.name}" style="font-weight:700; color:var(--secondary);"></td>
+                                    <td th:text="${p.address}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-units" class="tab-content">
+                        <table class="data-table">
+                            <thead><tr><th>Unit No.</th><th>Monthly Rent</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr class="empty-row" th:if="${#lists.isEmpty(unitsList)}"><td colspan="3">No units found.</td></tr>
+                                <tr th:each="u : ${unitsList}">
+                                    <td th:text="${u.unitNumber}" style="font-weight:700;"></td>
+                                    <td th:text="${'₹' + u.monthlyRent}" style="color:var(--success); font-weight:700;"></td>
+                                    <td th:text="${u.availabilityStatus}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-leases" class="tab-content">
+                        <table class="data-table">
+                            <thead><tr><th>Lease ID</th><th>Tenant ID</th><th>Monthly Rent</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr class="empty-row" th:if="${#lists.isEmpty(leasesList)}"><td colspan="4">No active leases.</td></tr>
+                                <tr th:each="l : ${leasesList}">
+                                    <td th:text="'#' + ${l.leaseId}" style="color:var(--primary); font-weight:700;"></td>
+                                    <td th:text="${l.tenantId}"></td>
+                                    <td th:text="'₹' + ${l.monthlyRent}" style="font-weight:700;"></td>
+                                    <td th:text="${l.leaseStatus}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-payments" class="tab-content">
+                        <table class="data-table">
+                            <thead><tr><th>Payment ID</th><th>Amount</th><th>Date</th></tr></thead>
+                            <tbody>
+                                <tr class="empty-row" th:if="${#lists.isEmpty(paymentsList)}"><td colspan="3">No payment records yet.</td></tr>
+                                <tr th:each="pay : ${paymentsList}">
+                                    <td th:text="${pay.paymentId}" style="color:var(--primary); font-weight:700;"></td>
+                                    <td th:text="'₹' + ${pay.amount}" style="color:var(--success); font-weight:700;"></td>
+                                    <td th:text="${pay.paymentDate}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-tenants" class="tab-content">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Name</th><th>Email</th></tr></thead>
+                            <tbody>
+                                <tr class="empty-row" th:if="${#lists.isEmpty(tenantsList)}"><td colspan="3">No tenant records found.</td></tr>
+                                <tr th:each="t : ${tenantsList}">
+                                    <td th:text="${t.tenantId}" style="color:var(--primary); font-weight:700;"></td>
+                                    <td th:text="${t.firstName}" style="font-weight:700;"></td>
+                                    <td th:text="${t.email}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-technicians" class="tab-content">
+                        <table class="data-table">
+                            <thead><tr><th>Email</th><th>Role</th></tr></thead>
+                            <tbody>
+                                <tr class="empty-row" th:if="${#lists.isEmpty(techniciansList)}"><td colspan="2">No technician records.</td></tr>
+                                <tr th:each="tech : ${techniciansList}">
+                                    <td th:text="${tech.email}"></td>
+                                    <td><span class="role-pill" th:text="${tech.role}">ROLE</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-staff" class="tab-content">
+                        <table class="data-table">
+                            <thead><tr><th>Email</th><th>Role Assignment</th></tr></thead>
+                            <tbody>
+                                <tr th:each="st : ${staffRegistryList}">
+                                    <td th:text="${st.email}"></td>
+                                    <td><span class="role-pill" th:text="${st.role}">ROLE</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- PROVISION MODAL -->
+    <div class="modal-overlay" id="provisionModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="document.getElementById('provisionModal').classList.remove('active')">&times;</button>
+            <h3 style="margin:0 0 20px 0; font-size:15px; font-weight:800; color:var(--dark); display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-user-plus" style="color:var(--primary);"></i> Provision System Role</h3>
+            <form th:action="@{/admin/users/create}" method="POST">
+                <div class="form-group">
+                    <label>Corporate Email</label>
+                    <input type="email" name="email" class="form-control" required placeholder="name@domain.com" />
+                </div>
+                <div class="form-group">
+                    <label>Temporary Password</label>
+                    <input type="text" name="rawPassword" class="form-control" required placeholder="Temp password..." />
+                </div>
+                <div class="form-group">
+                    <label>Assign Role</label>
+                    <select name="role" class="form-control" required>
+                        <option value="">-- Select Role --</option>
+                        <option value="LEASE_AGENT">Leasing Agent</option>
+                        <option value="ACCOUNTANT">Accountant</option>
+                        <option value="PROPERTY_MANAGER">Property Manager</option>
+                        <option value="MAINTENANCE_TEAM">Maintenance Team</option>
+                        <option value="TECHNICIAN">Technician</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Provision &amp; Mail Credentials</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, clickedBtn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const pane = document.getElementById('tab-' + tabId);
+            if (pane) pane.classList.add('active');
+            if (clickedBtn) clickedBtn.classList.add('active');
+        }
+
+        // Close modal on overlay click
+        document.getElementById('provisionModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+    </script>
+</body>
+</html>

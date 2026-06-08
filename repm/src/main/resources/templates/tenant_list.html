@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Directory Hub - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8; --secondary: #1e3a8a;
+            --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0;
+            --text-main: #334155; --success: #10b981; --gray: #64748b;
+            --sidebar-width: 260px; --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; background: #f1f5f9; color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: var(--sidebar-width); background: var(--dark); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 1100; overflow-y: auto; }
+        .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; flex-shrink: 0; }
+        .brand-text { font-size: 15px; font-weight: 800; color: white; }
+        .brand-sub { font-size: 10px; color: #64748b; }
+        .sidebar-nav-label { padding: 16px 20px 6px; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1px; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 14px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; margin: 2px 8px; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar-nav a.active { background: var(--primary); color: white; }
+        .sidebar-nav a i { font-size: 14px; width: 16px; text-align: center; }
+        .sidebar-divider { border: 0; border-top: 1px solid rgba(255,255,255,0.06); margin: 8px 14px; }
+        .sidebar-logout { margin: auto 8px 16px; }
+        .sidebar-logout a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #f87171; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px; transition: all 0.2s; }
+        .sidebar-logout a:hover { background: rgba(239,68,68,0.1); }
+
+        /* MAIN */
+        .main-content-area { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* HEADER */
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; justify-content: space-between; align-items: center; height: 66px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .page-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .page-sub { font-size: 11px; color: var(--gray); }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+        .main-container { padding: 28px 32px; flex: 1; }
+
+        /* ACTION HEADER ROW */
+        .action-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; background: white; border: 1px solid var(--border); border-radius: 14px; padding: 18px 24px; box-shadow: var(--card-shadow); gap: 16px; flex-wrap: wrap; }
+        .panel-title { font-size: 17px; margin: 0; color: var(--dark); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .panel-title i { color: var(--primary); }
+        .right-controls-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .filter-wrapper { display: flex; align-items: center; gap: 8px; }
+        .filter-label { font-size: 12px; font-weight: 700; color: var(--gray); }
+        .status-dropdown { padding: 8px 13px; border-radius: 8px; border: 1.5px solid var(--border); background-color: var(--light); font-size: 12px; font-weight: 600; color: var(--dark); cursor: pointer; min-width: 160px; outline: none; font-family: inherit; transition: border-color 0.2s; }
+        .status-dropdown:focus { border-color: var(--primary); }
+        .btn-trigger-add { background: var(--primary); color: white; text-decoration: none; padding: 9px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-trigger-add:hover { background: var(--primary-hover); }
+
+        /* TABLE PANEL */
+        .directory-panel { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--card-shadow); }
+        .table-responsive { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        th { background: var(--light); padding: 12px 16px; font-weight: 700; color: var(--gray); border-bottom: 2px solid var(--border); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--text-main); vertical-align: middle; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: #f8fafc; }
+        .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; }
+        .badge.active { background: #d1fae5; color: #059669; }
+        .badge.inactive { background: #f1f5f9; color: #475569; }
+        .action-link { text-decoration: none; color: var(--primary); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; transition: color 0.2s; }
+        .action-link:hover { color: var(--secondary); }
+        .alert-box { background: #d1fae5; color: #065f46; padding: 13px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; font-weight: 600; border-left: 4px solid var(--success); }
+        .empty-notice { padding: 40px; text-align: center; color: var(--gray); font-weight: 600; font-size: 13px; }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .form-modal-card { background: white; border-radius: 16px; padding: 32px; width: 100%; max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); border: 1px solid var(--border); position: relative; }
+        .modal-close-btn { position: absolute; top: 18px; right: 18px; background: var(--light); border: 1px solid var(--border); border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--gray); cursor: pointer; font-weight: bold; text-decoration: none; transition: all 0.2s; }
+        .modal-close-btn:hover { background: var(--border); color: var(--dark); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 11px; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-wrapper { position: relative; }
+        .input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 13px; pointer-events: none; }
+        .form-group input { width: 100%; padding: 10px 13px 10px 36px; border: 1.5px solid var(--border); border-radius: 8px; box-sizing: border-box; font-size: 13px; color: var(--dark); font-family: inherit; background: var(--light); transition: all 0.2s; outline: none; }
+        .form-group input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+        .btn-submit { width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-submit:hover { background: var(--primary-hover); }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-user-tie"></i></div>
+            <div>
+                <div class="brand-text">Agent Console</div>
+                <div class="brand-sub">Tenura Space</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/agent/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/agent/requests"><i class="fa-solid fa-inbox"></i> Tenant Requests</a>
+            <a href="/agent/tenants" class="active"><i class="fa-solid fa-users"></i> Tenants</a>
+            <a href="/agent/leases"><i class="fa-solid fa-file-signature"></i> Leases</a>
+            <a href="/agent/leases/new-agreement"><i class="fa-solid fa-plus-circle"></i> New Lease</a>
+        </nav>
+    </aside>
+
+    <div class="main-content-area">
+        <header class="topbar">
+            <div>
+                <div class="page-title">Tenant Directory</div>
+                <div class="page-sub">Agent Portal / Occupants</div>
+            </div>
+            <div class="topbar-right">
+                <a href="/agent/dashboard" style="font-size:12px; color:var(--gray); text-decoration:none; font-weight:600;"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            </div>
+        </header>
+
+    <main class="main-container">
+        
+        <div class="action-header-row">
+            <h2 class="panel-title"><i class="fa-solid fa-users"></i> Tenant Directory</h2>
+            <div class="right-controls-group">
+                <div class="filter-wrapper">
+                    <span class="filter-label"><i class="fa-solid fa-filter"></i> Filter:</span>
+                    <form action="/agent/tenants" method="GET" id="tenantFilterForm">
+                        <select name="status" class="status-dropdown" onchange="document.getElementById('tenantFilterForm').submit();">
+                            <option value="ALL" th:selected="${currentTenantFilter == 'ALL'}">All Profiles</option>
+                            <option value="ACTIVE" th:selected="${currentTenantFilter == 'ACTIVE'}">Active</option>
+                            <option value="INACTIVE" th:selected="${currentTenantFilter == 'INACTIVE'}">Inactive</option>
+                        </select>
+                    </form>
+                </div>
+                <a th:href="@{/agent/tenants(status=${currentTenantFilter}, showForm=true)}" class="btn-trigger-add"><i class="fa-solid fa-user-plus"></i> Add Tenant</a>
+            </div>
+        </div>
+
+        <div class="directory-panel">
+            <div th:if="${message}" class="alert-box"><i class="fa-solid fa-circle-check"></i> <span th:text="${message}"></span></div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tenant Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="t : ${tenants}">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; background:linear-gradient(135deg,#2563eb,#7c3aed); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:13px; flex-shrink:0;"
+                                         th:text="${t.firstName != null ? #strings.substring(t.firstName,0,1) : 'T'}">T</div>
+                                    <span th:text="${t.firstName} + ' ' + ${t.lastName}" style="font-weight:700; color:var(--dark);">Name</span>
+                                </div>
+                            </td>
+                            <td th:text="${t.email}">email@example.com</td>
+                            <td><span th:class="'badge ' + ${#strings.toLowerCase(t.status)}" th:text="${t.status}">ACTIVE</span></td>
+                            <td style="text-align:right;">
+                                <a th:href="@{/agent/tenant(id=${t.tenantId})}" class="action-link"><i class="fa-solid fa-eye"></i> View</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(tenants)}">
+                            <td colspan="4" class="empty-notice"><i class="fa-solid fa-inbox" style="display:block; font-size:22px; margin-bottom:8px;"></i>No tenant records found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+    </div>
+
+    <!-- ADD TENANT MODAL -->
+    <div th:if="${param.showForm != null and param.showForm[0] == 'true'}" class="modal-overlay">
+        <div class="form-modal-card">
+            <a th:href="@{/agent/tenants(status=${currentTenantFilter})}" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></a>
+
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                <div style="width:44px; height:44px; background:#eff6ff; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--primary); flex-shrink:0;">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div>
+                    <h3 style="font-size:17px; margin:0; color:var(--dark); font-weight:800;">Register New Tenant</h3>
+                    <p style="font-size:12px; color:var(--gray); margin:2px 0 0 0;">Onboard a new occupant to the system.</p>
+                </div>
+            </div>
+
+            <form action="/agent/tenants/add" method="POST">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <div class="input-wrapper"><i class="input-icon fa-solid fa-user"></i><input type="text" name="firstName" required placeholder="Jane" /></div>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <div class="input-wrapper"><i class="input-icon fa-solid fa-user"></i><input type="text" name="lastName" required placeholder="Smith" /></div>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-wrapper"><i class="input-icon fa-solid fa-envelope"></i><input type="email" name="email" required placeholder="jane@example.com" /></div>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <div class="input-wrapper"><i class="input-icon fa-solid fa-phone"></i><input type="tel" name="phone" required placeholder="(555) 000-0000" /></div>
+                </div>
+                <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Create & Onboard Tenant</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

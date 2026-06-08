@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Units | Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--primary:#2563eb;--primary-hover:#1d4ed8;--secondary:#0f172a;--sidebar-bg:#111827;--light:#f8fafc;--border-color:#e2e8f0;--text-muted:#64748b;--success:#10b981;--warning:#f59e0b;--footer-bg:#030712;--card-shadow:0 10px 25px -5px rgba(0,0,0,0.05),0 8px 10px -6px rgba(0,0,0,0.05);}
+        *{box-sizing:border-box;}
+        body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;color:var(--secondary);background:#f4f7fa;display:flex;min-height:100vh;flex-direction:column;}
+        .app-container{display:flex;flex:1;margin-top:75px;}
+        #sidebar-checkbox{display:none;}
+
+        header{background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 1px 4px rgba(0,0,0,0.05);padding:0 32px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;right:0;height:75px;z-index:1000;gap:20px;}
+        .header-left{display:flex;align-items:center;gap:16px;flex-shrink:0;}
+        .logo{font-size:22px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:8px;letter-spacing:-0.5px;text-decoration:none;}
+        .menu-toggle{background:none;border:none;cursor:pointer;padding:8px;border-radius:8px;display:flex;flex-direction:column;justify-content:center;gap:5px;width:36px;height:36px;transition:all 0.2s;}
+        .menu-toggle:hover{background:var(--light);}
+        .menu-toggle span{display:block;width:100%;height:2.5px;background:var(--secondary);border-radius:2px;}
+        .search-container{flex:1;max-width:450px;}
+        .search-form-inline{display:flex;align-items:center;width:100%;position:relative;}
+        .search-form-inline input{flex:1;padding:10px 42px;border:1px solid var(--border-color);border-radius:10px;background:var(--light);font-size:14px;font-family:inherit;outline:none;transition:all 0.2s;}
+        .search-form-inline input:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 4px rgba(37,99,235,0.1);}
+        .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;pointer-events:none;}
+        .search-submit-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);border:none;color:white;width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:background 0.2s;}
+        .search-submit-btn:hover{background:var(--primary-hover);}
+        nav{display:flex;align-items:center;gap:24px;flex-shrink:0;}
+        nav a.nav-link{color:var(--text-muted);text-decoration:none;font-weight:600;font-size:14px;transition:color 0.2s;}
+        nav a.nav-link:hover,nav a.nav-link.active{color:var(--primary);}
+        .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:white;padding:12px 22px;text-decoration:none;border-radius:8px;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;gap:8px;font-size:14px;}
+        .btn:hover{background:var(--primary-hover);transform:translateY(-1px);}
+        .btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary);}
+        .btn-outline:hover{background:var(--primary);color:white;transform:none;}
+        .btn-success{background:var(--success);color:white;}
+        .btn-success:hover{background:#059669;}
+
+        aside{width:300px;background:var(--sidebar-bg);color:#cbd5e1;padding:35px 24px;display:flex;flex-direction:column;gap:8px;position:fixed;top:75px;bottom:0;left:0;transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);z-index:999;box-shadow:10px 0 30px rgba(0,0,0,0.15);}
+        #sidebar-checkbox:checked ~ .app-container aside{transform:translateX(0);}
+        aside a{color:#9ca3af;text-decoration:none;padding:14px 18px;border-radius:8px;font-weight:500;display:flex;align-items:center;gap:14px;transition:all 0.2s;}
+        aside a:hover,aside a.active{background:rgba(255,255,255,0.08);color:white;}
+        aside a.active{background:var(--primary);color:white;}
+
+        main{flex:1;overflow:auto;width:100%;}
+        .page-hero{background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(13,148,136,0.8)),url('https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;color:white;padding:55px 50px;}
+        .page-hero h1{font-size:34px;font-weight:800;margin:0 0 10px 0;letter-spacing:-0.5px;}
+        .page-hero p{font-size:16px;opacity:0.9;margin:0;max-width:600px;}
+        .page-content{max-width:1300px;margin:0 auto;padding:40px;}
+
+        .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px;margin-bottom:36px;}
+        .stat-pill{background:white;border:1px solid var(--border-color);border-radius:14px;padding:20px 24px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:16px;}
+        .stat-pill-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+        .stat-pill-icon.blue{background:#eff6ff;color:var(--primary);}
+        .stat-pill-icon.green{background:#d1fae5;color:var(--success);}
+        .stat-pill-icon.amber{background:#fef3c7;color:var(--warning);}
+        .stat-pill-icon.teal{background:#ccfbf1;color:#0d9488;}
+        .stat-pill-text strong{display:block;font-size:24px;font-weight:800;color:var(--secondary);}
+        .stat-pill-text span{font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+
+        .filter-panel{background:white;border:1px solid var(--border-color);border-radius:14px;padding:24px 28px;margin-bottom:32px;box-shadow:var(--card-shadow);}
+        .filter-panel h4{margin:0 0 18px 0;font-size:15px;font-weight:700;color:var(--secondary);display:flex;align-items:center;gap:8px;}
+        .filters-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;}
+        .filter-group{display:flex;flex-direction:column;gap:6px;min-width:140px;flex:1;}
+        .filter-group label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;}
+        .filter-group input,.filter-group select{padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;font-size:14px;font-family:inherit;outline:none;background:var(--light);transition:all 0.2s;color:var(--secondary);}
+        .filter-group input:focus,.filter-group select:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(37,99,235,0.1);}
+        .filter-btn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;gap:6px;font-family:inherit;transition:all 0.2s;}
+        .filter-btn.primary{background:var(--primary);color:white;}
+        .filter-btn.primary:hover{background:var(--primary-hover);}
+        .filter-btn.reset{background:var(--light);color:var(--text-muted);border:1px solid var(--border-color);}
+        .filter-btn.reset:hover{background:#fee2e2;color:#ef4444;border-color:#fecaca;}
+
+        .results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+        .results-header h3{font-size:20px;font-weight:800;margin:0;letter-spacing:-0.3px;}
+        .results-count{font-size:13px;color:var(--text-muted);font-weight:600;background:var(--light);padding:4px 12px;border-radius:20px;border:1px solid var(--border-color);}
+
+        .unit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+        @media(max-width:1100px){.unit-grid{grid-template-columns:repeat(2,1fr);}}
+        @media(max-width:700px){.unit-grid{grid-template-columns:1fr;}}
+        .unit-card{background:white;border-radius:16px;overflow:hidden;border:1px solid var(--border-color);box-shadow:var(--card-shadow);transition:all 0.3s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;}
+        .unit-card:hover{transform:translateY(-6px);box-shadow:0 20px 25px -5px rgba(0,0,0,0.12);}
+        .unit-card.hidden{display:none;}
+        .unit-img-wrapper{position:relative;overflow:hidden;height:200px;}
+        /* ✅ CAROUSEL STYLES */
+        .carousel-track{display:flex;height:100%;transition:transform 0.35s ease;}
+        .carousel-slide{min-width:100%;height:200px;flex-shrink:0;}
+        .carousel-slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;}
+        .unit-card:hover .carousel-slide img{transform:scale(1.05);}
+        .carousel-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.45);color:white;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:10;transition:background 0.2s;padding:0;line-height:1;}
+        .carousel-btn:hover{background:rgba(0,0,0,0.75);}
+        .carousel-prev{left:10px;} .carousel-next{right:10px;}
+        .carousel-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;}
+        .carousel-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.55);cursor:pointer;transition:background 0.2s;}
+        .carousel-dot.active{background:white;}
+        .unit-img-wrapper img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s;}
+        .unit-card:hover .unit-img-wrapper img{transform:scale(1.05);}
+        .unit-status-badge{position:absolute;top:16px;right:16px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+        .badge-available{background:var(--success);color:white;}
+        .badge-occupied{background:#ef4444;color:white;}
+        .badge-default{background:var(--warning);color:white;}
+        .unit-number-tag{position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.6);color:white;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;backdrop-filter:blur(4px);}
+        .unit-body{padding:22px;flex:1;display:flex;flex-direction:column;}
+        .unit-body h4{margin:0 0 14px 0;font-size:17px;font-weight:700;color:var(--secondary);}
+        .specs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+        .spec-box{background:var(--light);border:1px solid var(--border-color);border-radius:10px;padding:10px 8px;text-align:center;}
+        .spec-box i{font-size:16px;color:var(--primary);display:block;margin-bottom:4px;}
+        .spec-box .spec-val{font-size:14px;font-weight:800;color:var(--secondary);display:block;}
+        .spec-box .spec-lbl{font-size:10px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
+        .price-row{display:flex;align-items:baseline;gap:4px;margin-bottom:20px;}
+        .price-amount{font-size:26px;font-weight:800;color:var(--primary);}
+        .price-unit{font-size:13px;color:var(--text-muted);font-weight:500;}
+        .unit-divider{border:0;border-top:1px solid var(--border-color);margin:0 0 18px 0;}
+        .unit-footer{margin-top:auto;}
+
+        .empty-state{text-align:center;padding:60px 20px;background:white;border-radius:16px;border:1px dashed var(--border-color);}
+        .empty-state i{font-size:48px;color:var(--border-color);margin-bottom:16px;display:block;}
+        .empty-state p{color:var(--text-muted);font-size:15px;margin:0;}
+
+        footer{background:var(--footer-bg);color:white;padding:40px;border-top:1px solid rgba(255,255,255,0.05);}
+        .footer-bottom{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;font-size:13px;color:#64748b;}
+
+        @media(max-width:768px){nav a.nav-link,.search-container{display:none;}.page-content{padding:20px;}.page-hero{padding:40px 24px;}.filters-row{flex-direction:column;}}
+    </style>
+</head>
+<body>
+<input type="checkbox" id="sidebar-checkbox">
+
+<header>
+    <div class="header-left">
+        <label for="sidebar-checkbox" class="menu-toggle"><span></span><span></span><span></span></label>
+        <a href="/" class="logo"><i class="fa-solid fa-building-shield"></i> <span th:text="${companyName != null ? companyName : 'Tenura Space'}">Tenura Space</span></a>
+    </div>
+    <div class="search-container">
+        <form action="/search" method="GET" class="search-form-inline">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" name="q" placeholder="Search properties, city, state, ZIP..." autocomplete="off"/>
+            <button type="submit" class="search-submit-btn"><i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+    </div>
+    <nav>
+        <a th:href="@{/properties}" class="nav-link">Properties</a>
+        <a th:href="@{/units}" class="nav-link active">Units</a>
+        <a href="/#workflow-section" class="nav-link">Workflows</a>
+        <a th:href="@{/request}" class="btn" style="padding:10px 16px;font-size:13px;"><i class="fa-solid fa-paper-plane"></i> Quick Request</a>
+        <a th:href="@{/login}" class="btn btn-outline" style="padding:8px 14px;font-size:13px;"><i class="fa-solid fa-key"></i> Portal Login</a>
+    </nav>
+</header>
+
+<div class="app-container">
+    <aside>
+        <div style="font-weight:bold;font-size:11px;color:var(--text-muted);margin-bottom:20px;padding-left:18px;letter-spacing:1px;">LEASING OPERATIONAL CONSOLE</div>
+        <a th:href="@{/}"><i class="fa-solid fa-chart-line"></i> Live Dashboard</a>
+        <a th:href="@{/properties}"><i class="fa-solid fa-city"></i> Portfolio Registry</a>
+        <a th:href="@{/units}" class="active"><i class="fa-solid fa-door-open"></i> Lease Unit Inventory</a>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,0.06);margin:20px 0;">
+        <a th:href="@{/request}"><i class="fa-solid fa-id-card"></i> Register Access Profile</a>
+    </aside>
+
+    <main>
+        <div class="page-hero">
+            <h1><i class="fa-solid fa-door-open"></i> <span th:text="${titleMessage != null ? titleMessage : 'Available Units Catalog'}">Available Units Catalog</span></h1>
+            <p>Browse floorplans, space sizing, and rental configurations. Filter by bedrooms, bathrooms, square footage, and price range.</p>
+        </div>
+
+        <div class="page-content">
+            <!-- STATS BAR -->
+            <div class="stats-bar">
+                <div class="stat-pill">
+                    <div class="stat-pill-icon blue"><i class="fa-solid fa-door-open"></i></div>
+                    <div class="stat-pill-text">
+                        <strong th:text="${unitCount != null ? unitCount : 0}">0</strong>
+                        <span>Units Available</span>
+                    </div>
+                </div>
+                <div class="stat-pill">
+                    <div class="stat-pill-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div class="stat-pill-text">
+                        <strong>₹<span th:text="${avgRent != null ? avgRent : '0.00'}">0.00</span></strong>
+                        <span>Avg Monthly Rent</span>
+                    </div>
+                </div>
+                <div class="stat-pill">
+                    <div class="stat-pill-icon teal"><i class="fa-solid fa-tag"></i></div>
+                    <div class="stat-pill-text">
+                        <strong>₹<span th:text="${minRent != null ? minRent : '0.00'}">0.00</span></strong>
+                        <span>Starting From</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADVANCED FILTER PANEL -->
+            <div class="filter-panel">
+                <h4><i class="fa-solid fa-sliders" style="color:var(--primary)"></i> Filter Units</h4>
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-bed"></i> Bedrooms</label>
+                        <select id="filterBeds" onchange="applyFilters()">
+                            <option value="">Any</option>
+                            <option value="0">Studio (0)</option>
+                            <option value="1">1+ Bedroom</option>
+                            <option value="2">2+ Bedrooms</option>
+                            <option value="3">3+ Bedrooms</option>
+                            <option value="4">4+ Bedrooms</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-bath"></i> Bathrooms</label>
+                        <select id="filterBaths" onchange="applyFilters()">
+                            <option value="">Any</option>
+                            <option value="1">1+ Bath</option>
+                            <option value="2">2+ Baths</option>
+                            <option value="3">3+ Baths</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-ruler-combined"></i> Min Sq Ft</label>
+                        <input type="number" id="filterMinSqft" placeholder="e.g. 500" oninput="applyFilters()">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-ruler-combined"></i> Max Sq Ft</label>
+                        <input type="number" id="filterMaxSqft" placeholder="e.g. 2000" oninput="applyFilters()">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-indian-rupee-sign"></i> Min Rent (₹)</label>
+                        <input type="number" id="filterMinRent" placeholder="e.g. 800" oninput="applyFilters()">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-indian-rupee-sign"></i> Max Rent (₹)</label>
+                        <input type="number" id="filterMaxRent" placeholder="e.g. 4000" oninput="applyFilters()">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fa-solid fa-circle-check"></i> Status</label>
+                        <select id="filterStatus" onchange="applyFilters()">
+                            <option value="">All</option>
+                            <option value="available">Available</option>
+                            <option value="occupied">Occupied</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:flex-end;padding-bottom:2px;">
+                        <button class="filter-btn primary" onclick="applyFilters()"><i class="fa-solid fa-filter"></i> Apply</button>
+                        <button class="filter-btn reset" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-header">
+                <h3>Unit Listings</h3>
+                <span class="results-count" id="resultsCount">Loading...</span>
+            </div>
+
+            <!-- UNIT CARDS GRID - 3 per row -->
+            <div class="unit-grid" id="unitGrid">
+                <div class="unit-card"
+                     th:each="u, iter : ${units}"
+                     th:attr="data-beds=${u.bedrooms},data-baths=${u.bathrooms},data-sqft=${u.squareFeet},data-rent=${u.monthlyRent},data-status=${u.availabilityStatus != null ? u.availabilityStatus.name() : ''}">
+
+                    <!-- ✅ IMAGE CAROUSEL — shows uploaded images; falls back to stock photo if none uploaded -->
+                    <div class="unit-img-wrapper" th:with="uid=${'carousel-' + iter.index}">
+
+                        <!-- CAROUSEL SLIDES WRAPPER -->
+                        <div class="carousel-track" th:id="${uid + '-track'}">
+
+                            <!-- Uploaded image 1 (or fallback if no images at all) -->
+                            <div class="carousel-slide">
+                                <img th:if="${u.image1 != null}" th:src="${u.image1}" alt="Unit Photo 1">
+                                <img th:unless="${u.image1 != null}"
+                                     th:src="${iter.index % 4 == 0 ?
+                                        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80' :
+                                        iter.index % 4 == 1 ?
+                                        'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80' :
+                                        iter.index % 4 == 2 ?
+                                        'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=600&q=80' :
+                                        'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80'}"
+                                     alt="Unit Interior">
+                            </div>
+
+                            <!-- Uploaded image 2 (only if exists) -->
+                            <div class="carousel-slide" th:if="${u.image2 != null}">
+                                <img th:src="${u.image2}" alt="Unit Photo 2">
+                            </div>
+
+                            <!-- Uploaded image 3 (only if exists) -->
+                            <div class="carousel-slide" th:if="${u.image3 != null}">
+                                <img th:src="${u.image3}" alt="Unit Photo 3">
+                            </div>
+
+                        </div>
+
+                        <!-- Prev / Next arrows — only show if >1 image -->
+                        <button class="carousel-btn carousel-prev"
+                                th:if="${u.image2 != null}"
+                                th:data-uid="${uid}"
+                                data-dir="-1"
+                                aria-label="Previous">&#8249;</button>
+                        <button class="carousel-btn carousel-next"
+                                th:if="${u.image2 != null}"
+                                th:data-uid="${uid}"
+                                data-dir="1"
+                                aria-label="Next">&#8250;</button>
+
+                        <!-- Dot indicators -->
+                        <div class="carousel-dots" th:if="${u.image2 != null}">
+                            <span class="carousel-dot active" th:data-uid="${uid}" data-index="0"></span>
+                            <span class="carousel-dot" th:if="${u.image2 != null}" th:data-uid="${uid}" data-index="1"></span>
+                            <span class="carousel-dot" th:if="${u.image3 != null}" th:data-uid="${uid}" data-index="2"></span>
+                        </div>
+
+                        <span class="unit-number-tag">Unit <span th:text="${u.unitNumber}">101</span></span>
+                        <span th:class="${u.availabilityStatus != null && u.availabilityStatus.name() == 'AVAILABLE' ? 'unit-status-badge badge-available' : (u.availabilityStatus != null && u.availabilityStatus.name() == 'OCCUPIED' ? 'unit-status-badge badge-occupied' : 'unit-status-badge badge-default')}"
+                              th:text="${u.availabilityStatus != null ? u.availabilityStatus.name() : 'N/A'}">AVAILABLE</span>
+                    </div>
+                    <div class="unit-body">
+                        <h4>Unit <span th:text="${u.unitNumber}">101</span> &mdash; <span th:text="${u.bedrooms}">0</span> Bed / <span th:text="${u.bathrooms}">0</span> Bath</h4>
+                        <div class="specs-grid">
+                            <div class="spec-box">
+                                <i class="fa-solid fa-bed"></i>
+                                <span class="spec-val" th:text="${u.bedrooms}">0</span>
+                                <span class="spec-lbl">Bedrooms</span>
+                            </div>
+                            <div class="spec-box">
+                                <i class="fa-solid fa-bath"></i>
+                                <span class="spec-val" th:text="${u.bathrooms}">0</span>
+                                <span class="spec-lbl">Bathrooms</span>
+                            </div>
+                            <div class="spec-box">
+                                <i class="fa-solid fa-ruler-combined"></i>
+                                <span class="spec-val" th:text="${u.squareFeet}">0</span>
+                                <span class="spec-lbl">Sq Ft</span>
+                            </div>
+                        </div>
+                        <div class="price-row">
+                            <span class="price-amount">₹<span th:text="${u.monthlyRent}">0.00</span></span>
+                            <span class="price-unit">/ month</span>
+                        </div>
+                        <hr class="unit-divider">
+                        <div class="unit-footer">
+                            <a th:href="@{/request(propertyId=${u.property.propertyId},unitId=${u.unitId})}" class="btn btn-success" style="width:100%;justify-content:center;font-size:14px;padding:11px;">
+                                <i class="fa-solid fa-key"></i> Request Access Credentials
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="emptyState" style="display:none;margin-top:20px;">
+                <div class="empty-state">
+                    <i class="fa-solid fa-door-closed"></i>
+                    <p>No units match your filter criteria. Try adjusting the filters above.</p>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(units)}" class="empty-state" style="margin-top:20px;">
+                <i class="fa-solid fa-door-open"></i>
+                <p>No active units matching this property are available right now.</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<footer>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Tenura Space Ecosystem. All Rights Reserved.</p>
+        <p>System Console Node: Active v5.0.1-LTS</p>
+    </div>
+</footer>
+
+<script>
+    function updateCount(){
+        const visible = document.querySelectorAll('#unitGrid .unit-card:not(.hidden)').length;
+        document.getElementById('resultsCount').textContent = visible + ' unit' + (visible===1?'':'s') + ' found';
+        document.getElementById('emptyState').style.display = (visible===0 && document.querySelectorAll('#unitGrid .unit-card').length > 0) ? 'block' : 'none';
+    }
+    function applyFilters(){
+        const minBeds = document.getElementById('filterBeds').value;
+        const minBaths = document.getElementById('filterBaths').value;
+        const minSqft = parseFloat(document.getElementById('filterMinSqft').value) || 0;
+        const maxSqft = parseFloat(document.getElementById('filterMaxSqft').value) || Infinity;
+        const minRent = parseFloat(document.getElementById('filterMinRent').value) || 0;
+        const maxRent = parseFloat(document.getElementById('filterMaxRent').value) || Infinity;
+        const status = document.getElementById('filterStatus').value.toLowerCase();
+
+        document.querySelectorAll('#unitGrid .unit-card').forEach(card => {
+            const beds = parseInt(card.dataset.beds) || 0;
+            const baths = parseFloat(card.dataset.baths) || 0;
+            const sqft = parseFloat(card.dataset.sqft) || 0;
+            const rent = parseFloat(card.dataset.rent) || 0;
+            const st = (card.dataset.status || '').toLowerCase();
+
+            const match =
+                (!minBeds || beds >= parseInt(minBeds)) &&
+                (!minBaths || baths >= parseInt(minBaths)) &&
+                sqft >= minSqft && sqft <= maxSqft &&
+                rent >= minRent && rent <= maxRent &&
+                (!status || st.includes(status));
+            card.classList.toggle('hidden', !match);
+        });
+        updateCount();
+    }
+    function resetFilters(){
+        ['filterBeds','filterBaths','filterStatus'].forEach(id => document.getElementById(id).value='');
+        ['filterMinSqft','filterMaxSqft','filterMinRent','filterMaxRent'].forEach(id => document.getElementById(id).value='');
+        applyFilters();
+    }
+    updateCount();
+
+    // ✅ CAROUSEL LOGIC
+    const carouselState = {};
+    function slideCarousel(uid, direction) {
+        const track = document.getElementById(uid + '-track');
+        const slides = track.querySelectorAll('.carousel-slide');
+        if (!carouselState[uid]) carouselState[uid] = 0;
+        carouselState[uid] = (carouselState[uid] + direction + slides.length) % slides.length;
+        track.style.transform = 'translateX(-' + (carouselState[uid] * 100) + '%)';
+        updateDots(uid, slides.length);
+    }
+    function goToSlide(uid, index) {
+        const track = document.getElementById(uid + '-track');
+        const slides = track.querySelectorAll('.carousel-slide');
+        carouselState[uid] = index;
+        track.style.transform = 'translateX(-' + (index * 100) + '%)';
+        updateDots(uid, slides.length);
+    }
+    function updateDots(uid, total) {
+        const wrapper = document.querySelector('[id="' + uid + '-track"]').closest('.unit-img-wrapper');
+        if (!wrapper) return;
+        wrapper.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === carouselState[uid]);
+        });
+    }
+
+    // Event delegation for carousel buttons and dots
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.carousel-btn');
+        if (btn) {
+            const uid = btn.getAttribute('data-uid');
+            const dir = parseInt(btn.getAttribute('data-dir'));
+            if (uid && !isNaN(dir)) slideCarousel(uid, dir);
+            return;
+        }
+        const dot = e.target.closest('.carousel-dot');
+        if (dot) {
+            const uid = dot.getAttribute('data-uid');
+            const index = parseInt(dot.getAttribute('data-index'));
+            if (uid && !isNaN(index)) goToSlide(uid, index);
+        }
+    });
+</script>
+</body>
+</html>

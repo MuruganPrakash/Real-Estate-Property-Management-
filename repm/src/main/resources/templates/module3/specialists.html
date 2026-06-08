@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specialists Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e3a8a; --accent: #2563eb; --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0; --card-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04); }
+        * { box-sizing: border-box; }
+        body { background-color: #f0f4f8; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+        .sidebar-wrapper { width: 250px; background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%); height: 100vh; position: fixed; top: 0; left: 0; padding: 24px 16px; z-index: 1000; color: white; transition: transform 0.3s ease; overflow-y: auto; }
+        .sidebar-wrapper.collapsed { transform: translateX(-250px); }
+        .sidebar-brand { font-size: 15px; font-weight: 800; margin-bottom: 32px; text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand span { font-size: 22px; }
+        .sidebar-menu-links .nav-link { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: rgba(255,255,255,0.6); font-weight: 500; font-size: 13px; border-radius: 8px; text-decoration: none; margin-bottom: 4px; transition: all 0.15s; }
+        .sidebar-menu-links .nav-link.active { background: rgba(255,255,255,0.12); color: white; font-weight: 600; }
+        .sidebar-menu-links .nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+        .sidebar-menu-links .nav-link .icon { font-size: 16px; width: 20px; text-align: center; }
+        .top-navbar { position: fixed; top: 0; left: 250px; right: 0; height: 56px; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 900; transition: left 0.3s ease; }
+        .top-navbar.expanded { left: 0; }
+        .top-navbar h6 { margin: 0; font-weight: 700; color: var(--dark); font-size: 14px; }
+        .toggle-btn { background: none; border: none; font-size: 20px; color: #64748b; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+        .toggle-btn:hover { background: #f1f5f9; color: var(--dark); }
+        .workspace-main-panel { margin-left: 250px; margin-top: 56px; padding: 24px; transition: margin-left 0.3s ease; }
+        .workspace-main-panel.expanded { margin-left: 0; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 999; backdrop-filter: blur(2px); }
+        .overlay.show { display: block; }
+
+        .metric-card { border-radius: 10px; border: 1px solid var(--border); background: white; padding: 18px 20px; box-shadow: var(--card-shadow); }
+        .metric-card .metric-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 6px; }
+        .metric-card .metric-value { font-size: 28px; font-weight: 800; color: var(--dark); line-height: 1; }
+        .metric-card .metric-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+        .table-card { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--card-shadow); overflow: hidden; }
+        .table-card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .table-card-header h6 { margin: 0; font-weight: 700; font-size: 15px; color: var(--dark); }
+        .table { margin: 0; font-size: 13px; }
+        .table thead th { background: #f8fafc; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+        .table tbody td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        .table tbody tr:last-child td { border-bottom: none; }
+        .table tbody tr:hover { background: #f8fafc; }
+
+        .form-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1100; backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        .form-overlay.show { display: flex; }
+        .form-card { background: white; border-radius: 14px; padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 25px 50px rgba(0,0,0,0.15); position: relative; animation: slideUp 0.25s ease; }
+        @keyframes slideUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+        .form-card .close-form { position: absolute; top: 14px; right: 14px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; color: #64748b; }
+        .form-card .close-form:hover { background: #e2e8f0; color: var(--dark); }
+        .form-card h5 { font-weight: 800; color: var(--dark); margin-bottom: 4px; font-size: 16px; }
+        .form-card p { color: #64748b; font-size: 12px; margin-bottom: 20px; }
+        .form-card label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 5px; display: block; }
+        .form-card .form-control, .form-card .form-select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+        .form-card .form-control:focus, .form-card .form-select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar-wrapper" id="sidebar">
+        <div class="sidebar-brand"><span><i class="bi bi-tools"></i></span> M-Desk</div>
+        <div class="sidebar-menu-links">
+            <a href="/maintenance/dashboard" class="nav-link"><span class="icon"><i class="bi bi-speedometer2"></i></span> Dashboard</a>
+            <a href="/maintenance/callin" class="nav-link"><span class="icon"><i class="bi bi-telephone-inbound"></i></span> Call-In Request</a>
+            <a href="/maintenance/specialists" class="nav-link active"><span class="icon"><i class="bi bi-people"></i></span> Specialists</a>
+            <a href="/maintenance/history" class="nav-link"><span class="icon"><i class="bi bi-clock-history"></i></span> Complaint History</a>
+        </div>
+    </div>
+
+    <nav class="top-navbar" id="topNavbar">
+        <div class="d-flex align-items-center gap-2">
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+            <h6>Specialists Management</h6>
+        </div>
+        <a href="/logout" class="btn btn-sm fw-semibold px-3 py-1" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; font-size:12px; border-radius:6px; text-decoration:none;"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </nav>
+
+    <div class="workspace-main-panel" id="mainPanel">
+
+        <div th:if="${success}" class="alert alert-success py-2 px-3 small fw-semibold mb-3" style="border-radius:8px;" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger py-2 px-3 small fw-semibold mb-3" style="border-radius:8px;" th:text="${error}"></div>
+
+        <!-- Metrics -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-4">
+                <div class="metric-card d-flex align-items-center gap-3">
+                    <div class="metric-icon" style="background:#eff6ff; color:#2563eb;"><i class="bi bi-people-fill"></i></div>
+                    <div>
+                        <div class="metric-label">Total Specialists</div>
+                        <div class="metric-value" th:text="${totalTechnicians}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-4">
+                <div class="metric-card d-flex align-items-center gap-3">
+                    <div class="metric-icon" style="background:#ecfdf5; color:#047857;"><i class="bi bi-check-circle"></i></div>
+                    <div>
+                        <div class="metric-label">Available</div>
+                        <div class="metric-value" th:text="${availableCount}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-4">
+                <div class="metric-card d-flex align-items-center gap-3">
+                    <div class="metric-icon" style="background:#fffbeb; color:#d97706;"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="metric-label">Busy</div>
+                        <div class="metric-value" th:text="${busyCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technicians Table -->
+        <div class="table-card mb-4">
+            <div class="table-card-header">
+                <h6><i class="bi bi-person-badge"></i> Registered Specialists</h6>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm fw-semibold px-3 py-1" style="background:#2563eb; color:white; border-radius:6px; font-size:12px;" onclick="document.getElementById('addOverlay').classList.add('show')">+ Add Specialist</button>
+                    <button class="btn btn-sm fw-semibold px-3 py-1" style="background:#0f172a; color:white; border-radius:6px; font-size:12px;" onclick="document.getElementById('assignOverlay').classList.add('show')"><i class="bi bi-send"></i> Assign Task</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Specialty</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="t : ${technicians}">
+                            <td class="fw-semibold" th:text="'#' + ${t.technicianId}">ID</td>
+                            <td class="fw-bold" th:text="${t.name}">Name</td>
+                            <td><span class="badge" style="background:#e2e8f0; color:#334155; font-size:11px; font-weight:600;" th:text="${t.specialty}">Specialty</span></td>
+                            <td class="small text-muted" th:text="${t.email}">Email</td>
+                            <td class="small" th:text="${t.phoneNumber}">Phone</td>
+                            <td>
+                                <span th:if="${t.isAvailable}" class="badge bg-success px-2 py-1" style="font-size:10px;">AVAILABLE</span>
+                                <span th:if="${!t.isAvailable}" class="badge bg-warning text-dark px-2 py-1" style="font-size:10px;">BUSY</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${technicians == null || technicians.isEmpty()}">
+                            <td colspan="6" class="text-center text-muted py-4">No specialists registered yet. Click "+ Add Specialist" to onboard one.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Specialist Modal -->
+    <div class="form-overlay" id="addOverlay">
+        <div class="form-card">
+            <button class="close-form" onclick="document.getElementById('addOverlay').classList.remove('show')">&times;</button>
+            <h5><i class="bi bi-person-plus"></i> Onboard Specialist</h5>
+            <p>Register a new technician. Credentials will be auto-generated and emailed.</p>
+            <form th:action="@{/maintenance/technician/add}" method="POST">
+                <div class="mb-3">
+                    <label>Full Name *</label>
+                    <input type="text" name="name" class="form-control" required placeholder="John Doe" />
+                </div>
+                <div class="mb-3">
+                    <label>Email Address *</label>
+                    <input type="email" name="email" class="form-control" required placeholder="tech@domain.com" />
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <label>Specialty *</label>
+                        <input type="text" name="specialty" class="form-control" required placeholder="Plumbing" />
+                    </div>
+                    <div class="col-6">
+                        <label>Phone *</label>
+                        <input type="text" name="phoneNumber" class="form-control" required placeholder="555-0100" />
+                    </div>
+                </div>
+                <button type="submit" class="btn w-100 fw-bold py-2" style="background:#047857; color:white; border-radius:8px; font-size:13px;">Onboard & Send Credentials</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Task Modal -->
+    <div class="form-overlay" id="assignOverlay">
+        <div class="form-card">
+            <button class="close-form" onclick="document.getElementById('assignOverlay').classList.remove('show')">&times;</button>
+            <h5><i class="bi bi-send-fill"></i> Dispatch Assignment</h5>
+            <p>Assign an available specialist to an open work order.</p>
+            <form th:action="@{/maintenance/ticket/assign}" method="POST">
+                <div class="mb-3">
+                    <label>Work Order *</label>
+                    <select name="workOrderId" class="form-select" required>
+                        <option value="" disabled selected hidden>Select open ticket...</option>
+                        <option th:each="o : ${openOrders}" th:value="${o.workOrderId}" th:text="'#WO-' + ${o.workOrderId} + ' — Unit ' + ${o.unitId} + ' — ' + ${o.description}"></option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label>Select Specialist *</label>
+                    <select name="technicianId" class="form-select" required>
+                        <option value="" disabled selected hidden>Choose available staff...</option>
+                        <option th:each="t : ${technicians}" th:if="${t.isAvailable}" th:value="${t.technicianId}" th:text="${t.name} + ' (' + ${t.specialty} + ')'"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn w-100 fw-bold py-2" style="background:#2563eb; color:white; border-radius:8px; font-size:13px;">Dispatch Now</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainPanel').classList.toggle('expanded');
+            document.getElementById('topNavbar').classList.toggle('expanded');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

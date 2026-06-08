@@ -1,0 +1,123 @@
+<div th:fragment="baseContent">
+    <style>
+        .form-card { max-width: 600px; margin: 0 auto; background: white; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 18px; }
+        .form-group.full-width { grid-column: span 2; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .form-input { padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: 600; outline: none; }
+        .form-input:focus { border-color: #2563eb; }
+        .btn-update { background: #2563eb; color: white; border: none; padding: 14px 20px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 15px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2); }
+        .btn-update:hover { background: #1e3a8a; }
+        .cancel-link { display: block; text-align: center; margin-top: 20px; text-decoration: none; color: #64748b; font-size: 13px; font-weight: 600; }
+        .section-divider { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin: 20px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; grid-column: span 2; display: flex; align-items: center; gap: 8px; }
+        .file-upload-label { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1.5px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; cursor: pointer; font-size: 12px; font-weight: 600; color: #64748b; transition: all 0.2s; }
+        .file-upload-label:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+        .file-upload-input { display: none; }
+        .img-preview-box { margin-top: 8px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .img-preview-box img { width: 100%; height: 130px; object-fit: cover; display: block; }
+        .new-preview { display: none; }
+        .current-tag { font-size: 11px; color: #10b981; font-weight: 600; margin: 4px 0; }
+    </style>
+
+    <div class="form-card">
+        <h3 th:text="'Edit Space Specifications (Unit ID #' + ${unitId} + ')'" style="margin-top: 0; margin-bottom: 8px; font-size: 20px; color: #0f172a;">Modify Unit Specifications</h3>
+        <p style="margin: 0 0 30px 0; font-size: 13px; color: #64748b;">Update interior layout configurations, sizing modifications, and pricing parameter variables constraints.</p>
+
+        <form th:action="@{/manager/units/edit/{id}(id=${unitId})}" th:object="${unitDTO}" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Suite / Unit Designation Number</label>
+                    <input type="text" th:field="*{unitNumber}" class="form-input" required />
+                </div>
+                <div class="form-group">
+                    <label>Sizing Floor Area (Square Feet)</label>
+                    <input type="number" th:field="*{squareFeet}" class="form-input" min="100" required />
+                </div>
+                <div class="form-group">
+                    <label>Bedrooms Capacity Count</label>
+                    <input type="number" th:field="*{bedrooms}" class="form-input" min="0" required />
+                </div>
+                <div class="form-group">
+                    <label>Bathrooms Capacity Count</label>
+                    <input type="number" th:field="*{bathrooms}" class="form-input" min="0" required />
+                </div>
+                <div class="form-group">
+                    <label>Monthly Target Rental Value (INR)</label>
+                    <input type="number" step="0.01" th:field="*{rentAmount}" class="form-input" min="1000" required />
+                </div>
+                <div class="form-group">
+                    <label>Override Operational Allocation Status</label>
+                    <select th:field="*{availabilityStatus}" class="form-input" style="height: 44px; cursor: pointer;" required>
+                        <option value="AVAILABLE">AVAILABLE (Open for Active Leases)</option>
+                        <option value="OCCUPIED">OCCUPIED (Tenant Bound Active Parameter)</option>
+                        <option value="MAINTENANCE">MAINTENANCE (Offline for Repairs)</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <button type="submit" class="btn-update">Synchronize &amp; Save Space Changes</button>
+                </div>
+
+                <!-- Unit image upload — 3 slots with existing previews -->
+                <div class="section-divider"><i class="fa-solid fa-images"></i> Unit Gallery Photos (leave empty to keep current)</div>
+
+                <div class="form-group">
+                    <label>Image 1</label>
+                    <div class="img-preview-box" th:if="${existingImage1 != null}">
+                        <img th:src="${existingImage1}" alt="Current Image 1">
+                    </div>
+                    <p class="current-tag" th:if="${existingImage1 != null}"><i class="fa-solid fa-circle-check"></i> Saved — upload to replace</p>
+                    <label for="imgInput1" class="file-upload-label" style="margin-top:6px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i><span id="imgLabel1">Choose new image 1</span>
+                    </label>
+                    <input type="file" id="imgInput1" name="imageFile1" accept="image/*" class="file-upload-input"
+                           onchange="previewUnit(this,'newPrev1','imgLabel1')">
+                    <div class="img-preview-box new-preview" id="newPrev1"><img src="" alt="New Preview 1"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Image 2</label>
+                    <div class="img-preview-box" th:if="${existingImage2 != null}">
+                        <img th:src="${existingImage2}" alt="Current Image 2">
+                    </div>
+                    <p class="current-tag" th:if="${existingImage2 != null}"><i class="fa-solid fa-circle-check"></i> Saved — upload to replace</p>
+                    <label for="imgInput2" class="file-upload-label" style="margin-top:6px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i><span id="imgLabel2">Choose new image 2</span>
+                    </label>
+                    <input type="file" id="imgInput2" name="imageFile2" accept="image/*" class="file-upload-input"
+                           onchange="previewUnit(this,'newPrev2','imgLabel2')">
+                    <div class="img-preview-box new-preview" id="newPrev2"><img src="" alt="New Preview 2"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Image 3</label>
+                    <div class="img-preview-box" th:if="${existingImage3 != null}">
+                        <img th:src="${existingImage3}" alt="Current Image 3">
+                    </div>
+                    <p class="current-tag" th:if="${existingImage3 != null}"><i class="fa-solid fa-circle-check"></i> Saved — upload to replace</p>
+                    <label for="imgInput3" class="file-upload-label" style="margin-top:6px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i><span id="imgLabel3">Choose new image 3</span>
+                    </label>
+                    <input type="file" id="imgInput3" name="imageFile3" accept="image/*" class="file-upload-input"
+                           onchange="previewUnit(this,'newPrev3','imgLabel3')">
+                    <div class="img-preview-box new-preview" id="newPrev3"><img src="" alt="New Preview 3"></div>
+                </div>
+
+            </div>
+        </form>
+
+        <script>
+            function previewUnit(input, previewId, labelId) {
+                const box = document.getElementById(previewId);
+                const img = box.querySelector('img');
+                const label = document.getElementById(labelId);
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = e => { img.src = e.target.result; box.style.display = 'block'; label.textContent = '📄 ' + input.files[0].name; };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        </script>
+        <a href="/manager/units" class="cancel-link"><i class="fa-solid fa-arrow-left"></i> Abort Adjustments and Return to Registry</a>
+    </div>
+</div>

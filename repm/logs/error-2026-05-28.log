@@ -1,0 +1,23 @@
+2026-05-26 15:26:53.875 [http-nio-8081-exec-1] ERROR c.r.l.c.SecurityConfig$$Lambda/0x000001febdac7250 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x000001febdac7250.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: tech@gnmail.com
+2026-05-27 11:11:23.296 [http-nio-8081-exec-6] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: sowbarnikad@gmail.com
+2026-05-27 11:11:46.193 [http-nio-8081-exec-10] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: sowbarnikad@gmail.com
+2026-05-27 11:12:06.865 [http-nio-8081-exec-5] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: sowbarnikad@gmail.com
+2026-05-27 11:12:49.710 [http-nio-8081-exec-9] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: sowbarnikad@gmail.com
+2026-05-27 11:31:17.415 [http-nio-8081-exec-6] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: sowbharnika@gmail.com
+2026-05-27 11:55:41.575 [http-nio-8081-exec-10] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: 
+2026-05-27 12:00:34.781 [http-nio-8081-exec-7] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000204c7ac74a0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000204c7ac74a0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: 
+2026-05-27 13:38:32.880 [http-nio-8081-exec-7] ERROR c.r.l.c.SecurityConfig$$Lambda/0x00000218fdacd3d0 - ✖ CONFIG ERROR | SecurityConfig$$Lambda/0x00000218fdacd3d0.loadUserByUsername() | Exception: UsernameNotFoundException - User not found: 
+2026-05-27 15:03:17.793 [main] ERROR o.s.b.diagnostics.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8081 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8081 or configure this application to listen on another port.
+

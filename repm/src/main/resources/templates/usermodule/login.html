@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Authentication - Tenura Space</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --primary-hover: #1d4ed8; --secondary: #1e3a8a; --dark: #0f172a; --light: #f8fafc; --gray: #64748b; --border: #e2e8f0; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; display: flex; height: 100vh; background: #f8fafc; overflow: hidden; }
+        .split-viewport { display: flex; width: 100%; height: 100vh; }
+
+        /* LEFT FORM PANE */
+        .left-pane { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: white; padding: 50px 60px; overflow-y: auto; }
+        .form-box { width: 100%; max-width: 400px; }
+
+        .logo-mark { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; }
+        .logo-name { font-size: 18px; font-weight: 800; color: var(--dark); }
+
+        .form-box h2 { margin: 0 0 6px 0; font-size: 28px; font-weight: 800; color: var(--dark); letter-spacing: -0.5px; }
+        .form-box .subtitle { margin: 0 0 32px 0; color: var(--gray); font-size: 14px; line-height: 1.5; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 12px; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-wrapper { position: relative; }
+        .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 14px; pointer-events: none; }
+        .form-control { width: 100%; padding: 12px 14px 12px 42px; border: 1.5px solid var(--border); border-radius: 10px; box-sizing: border-box; font-size: 14px; background: var(--light); color: var(--dark); font-family: inherit; transition: all 0.2s; outline: none; }
+        .form-control:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.08); }
+        select.form-control { cursor: pointer; height: 46px; }
+
+        .btn-sign-in { width: 100%; background: var(--primary); color: white; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; margin-top: 8px; box-shadow: 0 4px 12px rgba(37,99,235,0.2); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-sign-in:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+        .divider span { font-size: 12px; color: var(--gray); font-weight: 600; }
+        .divider-line { flex: 1; height: 1px; background: var(--border); }
+
+        .back-link { display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--gray); font-size: 13px; font-weight: 600; transition: color 0.2s; }
+        .back-link:hover { color: var(--primary); }
+
+        .error-alert { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 22px; display: flex; align-items: center; gap: 8px; }
+
+        /* RIGHT IMAGE PANE */
+        .right-pane {
+            flex: 1.3;
+            background: linear-gradient(rgba(15,23,42,0.5), rgba(15,23,42,0.7)),
+                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 60px; color: white;
+        }
+        .right-content .tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 20px; }
+        .right-content h3 { font-size: 36px; margin: 0 0 12px 0; font-weight: 800; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        .right-content p { font-size: 15px; margin: 0; opacity: 0.9; max-width: 480px; line-height: 1.6; }
+        .right-stats { display: flex; gap: 24px; margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.15); }
+        .stat-item { display: flex; flex-direction: column; gap: 4px; }
+        .stat-num { font-size: 20px; font-weight: 800; }
+        .stat-desc { font-size: 11px; opacity: 0.75; font-weight: 600; }
+
+        @media (max-width: 768px) { .right-pane { display: none; } .left-pane { padding: 30px 24px; } }
+    </style>
+</head>
+<body>
+<div class="split-viewport">
+    <div class="left-pane">
+        <div class="form-box">
+            <div class="logo-mark">
+                <div class="logo-icon"><i class="fa-solid fa-building-shield"></i></div>
+                <span class="logo-name">Tenura Space</span>
+            </div>
+
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Sign in to access your workspace portal and manage your real estate operations.</p>
+
+            <div th:if="${param.error != null and param.error[0] == 'role_mismatch'}" class="error-alert">
+                <i class="fa-solid fa-circle-exclamation"></i> Access denied. Your credentials do not match the selected Account Type.
+            </div>
+            <div th:if="${param.error != null and param.error[0] != 'role_mismatch'}" class="error-alert">
+                <i class="fa-solid fa-circle-exclamation"></i> Incorrect credentials. Please try again.
+            </div>
+            <div th:if="${error}" class="error-alert">
+                <i class="fa-solid fa-circle-exclamation"></i> <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/login}" method="POST">
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user-shield input-icon" style="top:50%; transform:translateY(-50%);"></i>
+                        <select name="portalRole" class="form-control" required>
+							<option value="ROLE_ADMIN">Administrator</option>
+							<option value="ROLE_PROPERTY_MANAGER">Property Manager</option>
+							<option value="ROLE_LEASE_AGENT">Leasing Agent</option>
+							<option value="ROLE_MAINTENANCE_TEAM">Maintenance Team</option>
+							<option value="ROLE_TECHNICIAN">Technician</option>
+							<option value="ROLE_TENANT">Tenant</option>
+							<option value="ROLE_ACCOUNTANT">Accountant</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input type="email" name="email" class="form-control" required placeholder="name@domain.com" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" name="password" id="passwordField" class="form-control" required placeholder="••••••••" />
+                    </div>
+                </div>
+
+                <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                    <input type="checkbox" name="remember-me" id="remember-me" />
+                    <label for="remember-me" style="margin:0; font-size:13px; cursor:pointer;">Remember Me</label>
+                </div>
+
+                <button type="submit" class="btn-sign-in"><i class="fa-solid fa-right-to-bracket"></i> Sign In to Workspace</button>
+            </form>
+
+            <a href="/forgot-password" style="display:block; text-align:right; margin-top:12px; font-size:13px; font-weight:600; color:#2563eb; text-decoration:none;">Forgot Password?</a>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span>or</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+        </div>
+    </div>
+
+    <div class="right-pane">
+        <div class="right-content">
+            <div class="tag"><i class="fa-solid fa-building-shield"></i> Enterprise Platform</div>
+            <h3>Real ERP Ecosystem</h3>
+            <p>Integrating modern multi-family housing portfolios with automated transaction layers across unified property management channels.</p>
+            <div class="right-stats">
+                <div class="stat-item"><span class="stat-num">5,000+</span><span class="stat-desc">Units Managed</span></div>
+                <div class="stat-item"><span class="stat-num">₹45M+</span><span class="stat-desc">Escrowed</span></div>
+                <div class="stat-item"><span class="stat-num">99.4%</span><span class="stat-desc">Retention Rate</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

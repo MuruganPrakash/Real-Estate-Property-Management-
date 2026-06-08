@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle : 'Real ERP Workspace'}">Property Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-hover: #1d4ed8; --secondary: #1e3a8a;
+            --dark: #0f172a; --light: #f8fafc; --border: #e2e8f0;
+            --text: #334155; --text-muted: #64748b; --success: #10b981;
+            --warning: #f59e0b; --danger: #ef4444; --sidebar-width: 270px;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f1f5f9; color: var(--text); min-height: 100vh; }
+
+        /* NAVBAR */
+        .pm-navbar {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb); position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+            border-bottom: none; box-shadow: 0 2px 12px rgba(37,99,235,0.3);
+        }
+        .pm-navbar-left { display: flex; align-items: center; gap: 16px; }
+        .pm-navbar-brand { font-size: 18px; font-weight: 800; color: white; display: flex; align-items: center; gap: 8px; }
+        .pm-navbar-right { display: flex; align-items: center; gap: 12px; }
+        .pm-navbar-right a { text-decoration: none; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); padding: 8px 14px; border-radius: 8px; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .pm-navbar-right a:hover { background: rgba(255,255,255,0.15); color: white; }
+        .pm-navbar-right .btn-signout { color: #fecaca; border: 1px solid rgba(255,255,255,0.2); background: rgba(239,68,68,0.15); }
+        .pm-navbar-right .btn-signout:hover { background: rgba(239,68,68,0.3); color: white; }
+
+        .menu-toggle-btn { display: none; }
+
+        /* SIDEBAR — removed */
+
+        /* MAIN CONTENT */
+        .pm-main { margin-top: 64px; padding: 32px; min-height: calc(100vh - 64px); background: linear-gradient(180deg, #eef4ff 0%, #f1f5f9 40%); }
+        .workspace-inner { background: white; padding: 32px; border-radius: 16px; border: 1px solid #dbeafe; box-shadow: 0 4px 20px rgba(37,99,235,0.06); }
+
+        /* METRICS */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .metric-card { background: white; border: 1px solid var(--border); padding: 20px 22px; border-radius: 14px; border-top: 3px solid var(--primary); box-shadow: var(--card-shadow); }
+        .metric-card h4 { margin: 0 0 4px 0; font-size: 10px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.6px; font-weight: 700; }
+        .metric-card h2 { margin: 0; font-size: 28px; color: var(--dark); font-weight: 800; }
+
+        @media (max-width: 768px) {
+            .pm-main { padding: 16px; }
+            .pm-navbar-right a span.nav-text { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="pm-navbar">
+    <div class="pm-navbar-left">
+        <div class="pm-navbar-brand"><i class="fa-solid fa-city"></i> Portfolio Manager</div>
+    </div>
+    <div class="pm-navbar-right">
+        <a href="/manager/dashboard"><i class="fa-solid fa-gauge-high"></i> <span class="nav-text">Dashboard</span></a>
+        <a href="/manager/properties"><i class="fa-solid fa-building"></i> <span class="nav-text">Properties</span></a>
+        <a href="/manager/units"><i class="fa-solid fa-door-open"></i> <span class="nav-text">Units</span></a>
+        <a href="/logout" class="btn-signout"><i class="fa-solid fa-right-from-bracket"></i> <span class="nav-text">Sign Out</span></a>
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<div class="pm-main">
+    <div class="workspace-inner">
+        <div th:replace="${content != null} ? ~{__${content}__} : ~{}"></div>
+    </div>
+</div>
+
+</body>
+</html>
